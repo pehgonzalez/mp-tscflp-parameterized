@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.3cm}p{2.3cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Parameter sets & Binary & Unary & Source\\
+\midrule
+$\parset\preceq\{|I|,r_I,\sigma,\sigma_1,\sigma_2\}$ & para-\NP-hard (S) & para-\NP-hard (S) & Cor.~\ref{prop:mirror}(a) with $|I|=1$, $\sigma=2$ [T]\\
+$\parset\preceq\{|K|,r_K,\sigma,\sigma_1,\sigma_2\}$ & para-\NP-hard (S) & para-\NP-hard (S) & Cor.~\ref{prop:mirror}(b) with $|K|=1$, $\sigma=2$ [T]\\
+$\{|J|\}\preceq\parset\preceq\{|J|,|K|,r_K,\sigma_2\}$ & para-\NP-hard (weak) & \XP, \W{1}-hard with $|K|=r_K=\sigma_2=1$ & Prop.~\ref{prop:weak} [T], \ref{prop:xpunary} [E], Thm.~\ref{thm:jhard}(a) [C]\\
+$\{|J|\}\preceq\parset\preceq\{|J|,r_I,\sigma_1\}$ & para-\NP-hard (weak) & \XP, \W{1}-hard with $\sigma_1=2$ & Prop.~\ref{prop:weak} [T], \ref{prop:xpunary} [E], Thm.~\ref{thm:jri} [N]\\
+$\{r_I,r_K\}\preceq\parset\preceq\{|I|,|K|,r_I,r_K,\sigma,\sigma_1,\sigma_2\}$ & para-\NP-hard (weak) & \XP, \W{1}-hard with $\sigma=2$ & Prop.~\ref{prop:weak} [T], Thm.~\ref{thm:rirk} [E], Thm.~\ref{thm:ik} [N]\\
+$\{|J|,r_I,r_K\}\preceq\parset$, $|I|\notin\parset$, for instance $\{|J|,\sigma\}$ and $\{|J|,|K|,r_I\}$ & para-\NP-hard (weak) & \FPT & Prop.~\ref{prop:weak} [T], Thm.~\ref{thm:slice} [A]\\
+$\{|I|,|J|\}\subseteq\parset$ & \FPT & \FPT & Rem.~\ref{prop:fptsize} [E]\\
+\midrule
+\multicolumn{4}{@{}l}{Slices with one factory or one customer}\\
+$\{|K|,r_K\}$ with $|I|=1$ & para-\NP-hard (weak) & \XP, \W{1}-hard with $r_I=\sigma_1=1$ & Prop.~\ref{prop:weak} [T], \ref{prop:xpunary} [E], Thm.~\ref{thm:jhard}(b) [C]\\
+$\{|I|,r_I\}$ with $|K|=1$ & para-\NP-hard (weak) & \XP, \W{1}-hard with $r_K=\sigma_2=1$ & Prop.~\ref{prop:weak} [T], \ref{prop:xpunary} [E], Thm.~\ref{thm:jhard}(c) [C]\\
+$\{|K|,\sigma\}$ with $|I|=1$, $\{|I|,\sigma\}$ with $|K|=1$ & para-\NP-hard (weak) & \FPT & Prop.~\ref{prop:weak} [T], \ref{prop:coreequiv} [E] (for $|K|=1$ by $2^{|I|}$ oracle calls), Thm.~\ref{thm:corerows} [A]\\
+\bottomrule
+\end{tabular}
+\caption{Status of single-product \mptB{} with complete stages by parameter set $\parset$.}
+\label{tab:single}
+\end{table}

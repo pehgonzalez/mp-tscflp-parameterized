@@ -1,0 +1,20 @@
+\begin{table}[pos=!htb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{$|I|=20$} & \multicolumn{4}{c}{$|I|=60$}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-8}
+$|J|$ & $r_I=2$ & $r_I=3$ & $r_I=4$ & $r_I=2$ & $r_I=3$ & $r_I=4$ & $r_I=5$\\
+\midrule
+$2$ & $0.0016$ & $0.0098$ & $0.095$ & $0.0035$ & $0.0297$ & $0.225$ & $2.16$\\
+$3$ & $0.0188$ & $0.149$ & $1.58$ & $0.0663$ & $0.661$ & $6.4$ & $66.8$\\
+$4$ & $0.259$ & $3.14$ & $40$ & $1.22$ & $11.6$ & $123$ & $1377$\\
+\midrule
+\multicolumn{8}{@{}l}{$|J|=r_I=3$ with $|I|=40$, $80$, $160$, $320$ gives $0.375$, $1.08$, $2.66$, $8.39$}\\
+\bottomrule
+\end{tabular}
+\caption{Median times in seconds of the forest program over three instances, with $|K|=|I|$ and $r_K=r_I$.}
+\label{tab:times}
+\end{table}

@@ -1,0 +1,290 @@
+\section{Two stages and one product}\label{sec:two}
+
+Section~\ref{sec:core} located the difficulty of \CORE{\delta} in many cost rows with unequal capacities, and this section asks which quantities of a two-stage instance with one product take over that role. Subsection~\ref{sec:two-fpt} shows that few depots and few factory and customer profiles suffice, Subsections~\ref{sec:two-drop} and~\ref{sec:two-ik} drop each of the three, and Subsection~\ref{sec:two-picture} collects the status of every parameter set.
+
+\subsection{Few depots and few cost profiles}\label{sec:two-fpt}
+
+The slices with few depots have two stages and general customers, so the aggregation of Theorem~\ref{thm:corerows} is done twice, once for the factories by their profiles over the depots and once for the customers by their profiles, and the forest program then runs on a network with $r_I+r_K+2|J|$ nodes.
+The difficulty is the capacity of the depots. A depot becomes an entry node and an exit node joined by an arc of capacity $p_j$, and the example after Lemma~\ref{lem:vertex} shows that saturated depot arcs can close cycles in the support of an optimal flow, so the proof guesses for every depot one of the following two modes.
+\begin{enumerate}
+\item[(s)] The depot is saturated, the arc between its nodes is deleted, the entry node receives the fixed net outflow $-p_j$, the exit node receives $+p_j$, and $g_j$ is paid.
+\item[(f)] The depot is free, the arc is kept with $\idc{ub}=p_j$ and charge $\phi=g_j$, which is paid only when the arc belongs to the forest, and it may carry any flow in $[0,p_j]$.
+\end{enumerate}
+In mode (s) the saturated arc, which is exactly the one that could close a cycle, leaves the forest because its flow is absorbed by the fixed outflows. A closed depot needs no mode of its own, because a depot of mode (f) whose arc stays outside the forest carries no flow by conservation, and it is then neither charged nor opened.
+
+\begin{theorem}\label{thm:slice}
+Single-product \mptB{} with unary data, unit costs in $\mathbb N\cup\{\infty\}$ and $D=\sum_kq_k$ is solvable in time
+\[
+O\Big(2^{|J|}\min\big\{2^{|J|(r_I+r_K+1)},\,3^{r_I+r_K+2|J|}(r_I+r_K+2|J|)\big\}\,(r_I+r_K+2|J|)^4D^2+|I|D+(|I|+|K|)|J|\Big).
+\]
+Hence it is \FPT{} parameterized by $|J|+r_I+r_K$, for a computable function in $2^{O(|J|+r_I+r_K)}$, and by $|J|+\sigma$, for one in $2^{O(|J|+(\sigma+1)^{|J|})}$.
+\end{theorem}
+\begin{proof}
+If $D=0$ the empty design costs $0$ and the answer is yes, and if $D>0$ and $J=\emptyset$ it is no, so let $D\ge1$ and $|J|\ge1$, and write $\lambda_0=r_I+r_K+2|J|$. Cap all capacities at $D$ by Lemma~\ref{lem:capagg}(a), aggregate the factories into $r_I$ classes $\Omega$ with the covering costs $\covcost_\Omega$ as in the proof of Theorem~\ref{thm:corerows}, and merge the customers with nonzero demand into $r_K$ classes $\mathcal C$ of demand $q(\mathcal C)$ by Lemma~\ref{lem:capagg}(b) and~(c).
+We write $c_{\Omega j}$ and $d_{j\mathcal C}$ for the unit costs shared by the members of a class.
+
+The proof compares two kinds of networks in the sense of Proposition~\ref{prop:forestdp} on one node set. The classes $\Omega$ are its variable nodes, with $\Psi_\Omega=\covcost_\Omega$, and the entry and exit nodes $\mathrm{in}_j$ and $\mathrm{out}_j$ of all depots and the classes $\mathcal C$ are its fixed nodes, with $\omega_\mathcal C=-q(\mathcal C)$.
+Both kinds contain the arcs $(\Omega,\mathrm{in}_j)$ for $c_{\Omega j}<\infty$ and $(\mathrm{out}_j,\mathcal C)$ for $d_{j\mathcal C}<\infty$, with these unit costs, without bound and without charge.
+For a design $z$ the bounded network $\mathcal N^{\mathrm b}(z)$ adds every depot arc $(\mathrm{in}_j,\mathrm{out}_j)$ with unit cost $0$, bound $p_jz_j$ and no charge, and gives every entry and exit node the net outflow $0$.
+For a set $J^{\mathrm s}\subseteq J$ of depots of mode (s), the mode network $\mathcal N_{J^{\mathrm s}}$ omits the depot arcs of $J^{\mathrm s}$, gives $\mathrm{in}_j$ and $\mathrm{out}_j$ the net outflows $-p_j$ and $p_j$ for $j\in J^{\mathrm s}$ and $0$ for $j\notin J^{\mathrm s}$, and keeps the depot arc of every $j\notin J^{\mathrm s}$ with unit cost $0$, bound $p_j$ and charge $g_j$.
+With $\idf{val}_{J^{\mathrm s}}$ the value of Proposition~\ref{prop:forestdp} in $\mathcal N_{J^{\mathrm s}}$, the algorithm computes $\idf{mv}(J^{\mathrm s})=\sum_{j\in J^{\mathrm s}}g_j+\min_\Phi\idf{val}_{J^{\mathrm s}}(\Phi)$ for all $2^{|J|}$ sets $J^{\mathrm s}$ and answers yes exactly when $\min_{J^{\mathrm s}}\idf{mv}(J^{\mathrm s})\le B$, and we show that $\min_{J^{\mathrm s}}\idf{mv}(J^{\mathrm s})=\OPT$.
+
+In $\mathcal N_{J^{\mathrm s}}$ the negative net outflows are the values $-q(\mathcal C)$, which sum to $D$, and at most $|J|$ values $-p_j\ge-D$, so $\bar\omega\le(|J|+1)D$. Since $|\mathcal U|=\lambda_0$ and $|\mathcal E|\le|J|(r_I+r_K+1)$, we have $|\mathcal U|+|\mathcal E|\le\lambda_0^2$ and $\bar\omega^2\le\lambda_0^2D^2$.
+For each $J^{\mathrm s}$ the cheaper of Proposition~\ref{prop:forestdp} and Lemma~\ref{lem:subset} gives the stated factor, the covering tables, set to $\infty$ above $D$ because the loads of any flow sum to $D$, cost $O(|I|D)$, and the grouping by profiles costs $O((|I|+|K|)|J|)$.
+
+For completeness, assume that some design is feasible, since otherwise $\OPT=+\infty$. Let $(y,z)$ be an optimal design with an integral trimmed routing (Proposition~\ref{prop:oracle}), let $\vartheta_\Omega$ be the total shipment of the factories of $\Omega$, and let $x^0$ be the aggregated flow, which sums the shipments of the members of every class.
+Then $x^0$ is a flow of $\mathcal N^{\mathrm b}(z)$ with loads $\vartheta$, its depot arc of $j$ carries the throughput of $j$, at most $p_jz_j$, and its cost $\idf{tc}(x^0)$ is the routing cost, because the members of a class share their unit costs.
+The open factories of $\Omega$ have total capacity at least $\vartheta_\Omega$, so $\covcost_\Omega(\vartheta_\Omega)\le\sum_{i\in\Omega}f_iy_i$. By Lemma~\ref{lem:vertex}, applied to $\mathcal N^{\mathrm b}(z)$ with the loads fixed at $\vartheta$, some vertex $x^*$ of the set of flows with these loads has $\idf{tc}(x^*)\le \idf{tc}(x^0)$, and the arcs with $0<x^*<\idc{ub}$ form a forest $\Phi^*$.
+Let $J^{\mathrm s}$ be the set of depots with $z_j=1$, $p_j>0$ and $x^*_j=p_j$, where $x^*_j$ is the flow on the depot arc of $j$. These arcs are at their bound and not in $\Phi^*$, so $\Phi^*$ is a forest of $\mathcal N_{J^{\mathrm s}}$, and three facts relate the networks.
+
+(i) The restriction of $x^*$ to the arcs of $\mathcal N_{J^{\mathrm s}}$ is a flow of $\mathcal N_{J^{\mathrm s}}$ with loads $\vartheta$ that is supported on $\Phi^*$. Deleting the arc of $j\in J^{\mathrm s}$, which carried $p_j$, turns the net outflows of $\mathrm{in}_j$ and $\mathrm{out}_j$ into $-p_j$ and $p_j$, as $\mathcal N_{J^{\mathrm s}}$ prescribes.
+Every arc without bound that carries positive flow lies strictly between its bounds and hence in $\Phi^*$. A depot arc of $j\notin J^{\mathrm s}$ carries $x^*_j<p_j$ if $z_j=1$ and $p_j>0$, and $x^*_j=0$ if $z_j=0$ or $p_j=0$, so it respects the bound $p_j$ of $\mathcal N_{J^{\mathrm s}}$ and lies in $\Phi^*$ whenever its flow is positive.
+(ii) A depot with $z_j=0$ is not in $J^{\mathrm s}$, and its arc carries no flow under the bound $p_jz_j=0$, so it is not in $\Phi^*$. Every charge $g_j$ that $\idf{mv}(J^{\mathrm s})$ counts for $J^{\mathrm s}$ and for the depot arcs of $\Phi^*$ therefore belongs to a depot with $z_j=1$, and each is counted once.
+(iii) The value $\idf{val}_{J^{\mathrm s}}(\Phi^*)$ is a minimum over loads and over flows supported on $\Phi^*$, and the pair $(\vartheta,x^*)$ is one of them, so $\idf{val}_{J^{\mathrm s}}(\Phi^*)\le\sum_\Omega\covcost_\Omega(\vartheta_\Omega)+\idf{tc}(x^*)+\sum g_j$, the last sum over the depots $j\notin J^{\mathrm s}$ whose arc lies in $\Phi^*$. The cost $\idf{tc}(x^*)$ is the same in both networks, because depot arcs cost nothing.
+With these facts, writing $\Sigma_\Phi$ for the last sum,
+\[
+\begin{aligned}
+\OPT&\ge\sum_\Omega\covcost_\Omega(\vartheta_\Omega)+\sum_{j:z_j=1}g_j+\idf{tc}(x^0)\ge\sum_\Omega\covcost_\Omega(\vartheta_\Omega)+\sum_{j\in J^{\mathrm s}}g_j+\Sigma_\Phi+\idf{tc}(x^*)\\
+&\ge\sum_{j\in J^{\mathrm s}}g_j+\idf{val}_{J^{\mathrm s}}(\Phi^*)\ge \idf{mv}(J^{\mathrm s}),
+\end{aligned}
+\]
+where the second step uses (ii), $g\ge0$ and $\idf{tc}(x^*)\le \idf{tc}(x^0)$, the third (iii), and (i) makes $\idf{val}_{J^{\mathrm s}}(\Phi^*)$ finite.
+
+For soundness, let a set $J^{\mathrm s}$, a forest $\Phi$ of $\mathcal N_{J^{\mathrm s}}$, loads $\vartheta$ and a flow $x$ supported on $\Phi$ attain a finite value $\idf{mv}(J^{\mathrm s})$. We open the facilities $Y'_\Omega$ attaining $\covcost_\Omega(\vartheta_\Omega)$, the depots of $J^{\mathrm s}$ and the depots outside $J^{\mathrm s}$ whose arc lies in $\Phi$, which are exactly the facilities that $\idf{mv}(J^{\mathrm s})$ charges, and send $p_j$ through every depot of $J^{\mathrm s}$ and $x_j$ through every other opened depot.
+A depot outside $J^{\mathrm s}$ whose arc lies outside $\Phi$ carries no flow, since its entry node has net outflow zero and otherwise only incoming arcs and its exit node only outgoing arcs. The flow between the classes is therefore conserved at every depot, respects the capacity of every open depot and delivers $q(\mathcal C)$ to every customer class.
+Splitting the shipments of $\Omega$ over $Y'_\Omega$ by filling the facilities in turn and those into $\mathcal C$ by the northwest-corner rule gives a routing of the opened design of transport cost $\idf{tc}(x)$, since the members of a class share their unit costs, so $\OPT\le\min_{J^{\mathrm s}}\idf{mv}(J^{\mathrm s})$. A depot of $J^{\mathrm s}$ with $p_j=0$ is opened at cost $g_j$ without flow, which is sound. The \FPT{} claims follow from $3^{\lambda_0}=9^{|J|}3^{r_I+r_K}$ and $r_I+r_K\le2(\sigma+1)^{|J|}$.
+\end{proof}
+
+Some unary encoding is needed, since the first slice of Proposition~\ref{prop:weak} has $|J|=|K|=|L|=1$ and $\sigma=r_I=r_K=1$ and is weakly \NP-hard under binary encoding. The proofs of Theorems~\ref{thm:corerows} and~\ref{thm:slice} and of Proposition~\ref{prop:xpunary} use it only for the demands, whose total indexes the tables, and for the capacities, capped at that total, so these results and Theorem~\ref{thm:rirk} below hold when only the demands and capacities are unary.
+
+\subsection{Dropping a profile count}\label{sec:two-drop}
+
+The first reduction of Proposition~\ref{prop:embed} turns \CORE{\delta} into a two-stage instance with $|J|=\delta$ depots and a single customer, so it has $r_K=1$ and inherits from \CORE{\delta} an unbounded number of factory profiles. Theorem~\ref{thm:corehard} and Corollary~\ref{cor:twocap} therefore show at once that $r_K$ cannot replace $r_I$, and the other two reductions of Subsection~\ref{sec:core-def} give the slices with a single factory or a single customer.
+
+\begin{theorem}\label{thm:jhard}
+Under unary encoding single-product \mptB{} is \W{1}-hard in each of the following cases.
+\begin{enumerate}
+\item[(a)] Parameterized by $|J|$, already with $|K|=r_K=\sigma_2=1$, $g\equiv0$, factory capacities in $\{1,\idc{cd}\}$ and all depot capacities equal to $\idc{cd}$, for one number $\idc{cd}\ge2$ that depends on the instance.
+\item[(b)] Parameterized by $|K|$ on the slice $|I|=1$, already with $r_I=\sigma_1=1$.
+\item[(c)] Parameterized by $|I|$ on the slice $|K|=1$, already with $r_K=\sigma_2=1$.
+\end{enumerate}
+All three cases remain \W{1}-hard when all arcs are present, with the stated $\sigma_1$ or $\sigma_2$ unchanged, and all three are in \XP{} by Proposition~\ref{prop:xpunary}.
+\end{theorem}
+\begin{proof}
+For (a) compose the reduction of Corollary~\ref{cor:twocap} with the first reduction of Proposition~\ref{prop:embed}. The facilities become factories with their capacities $1$ or $\idc{cd}$, every client becomes a depot with $g=0$ and capacity $\idc{cd}$, and the single customer is reached from every depot at cost $0$, so $|J|=\delta=2k_0$, $|K|=r_K=1$ and $\sigma_2=1$.
+For (b) compose Theorem~\ref{thm:corehard} with the map of Proposition~\ref{prop:coreequiv}(a) from \CORE{\delta} to the slice $|I|=1$, whose single factory has zero costs to every depot, so $|K|=\delta$ and $r_I=\sigma_1=1$. For (c) compose Theorem~\ref{thm:corehard} with the second reduction of Proposition~\ref{prop:embed}, which gives $|I|=\delta$, a single customer and $r_K=\sigma_2=1$.
+Every map runs in polynomial time, copies the numbers of the core instance and adds only $\bar\eta$, the cost $0$ and, for complete stages, the cost $\hat c=1+\max(B,c_{\max})$, so unary encoding is preserved and the parameter is $2k_0$. The replacement of $\infty$ by $\hat c$ touches only the stage that carries the core costs, which leaves the stated $\sigma_1$ or $\sigma_2$ unchanged.
+The \XP{} bounds are the first bound of Proposition~\ref{prop:xpunary} for (a) and the second for (b), (c), after this replacement.
+\end{proof}
+
+With complete stages the other count, $\sigma_1$ in (a) and (c) and $\sigma_2$ in (b), is unbounded, as it must be by Theorems~\ref{thm:slice} and~\ref{thm:corerows}. Dropping $r_K$ instead of $r_I$ needs a different construction, because the facilities of \CORE{\delta} have unboundedly many rows. The reduction below turns the hinge values of $\mathcal I(G)$ into a two-stage instance with free uncapacitated depots, one factory class per client and one customer per facility of $I_0$.
+
+The idea is a duality between prices and depot loads. Depot $j_h$ stands for client $h$, and its factories realize a concave opening cost $\idf{op}_h$ of the load of $j_h$ that is the lower envelope of one affine function per price, so choosing the load of $j_h$ amounts to choosing a price.
+A customer $k_i$ for a facility $i\in I_0$ buys its demand $b_i$ from the cheapest depot, where depot $j_h$ charges $n_2-u_h$ per unit on top of the unit cost $c_{ih}$ and a dummy depot $j_0$ charges $n_2$. The saving of $k_i$ against the dummy depot is then exactly the hinge term of $i$ in \eqref{eq:hv}.
+
+\begin{figure}[!htb]
+\centering
+\input{figures/fig_jg}
+\caption{The part of $\mathcal J(G)$ serving the customer $k_i$ of a facility $i\in I_0$ with arcs to clients $h$ and $h'$, with unit costs.}\label{fig:jg}
+\end{figure}
+For the instance $\mathcal I(G)$ of Definition~\ref{def:hingecon} with budget $B$ put $U_h(u)=f_{h,u}+u\eta_h$ for every client $h$ and $u\in[n_2]$, let $U^{\min}_h=\min_uU_h(u)$, and let $D_0=\sum_{i\in I_0}b_i\ge1$. The instance $\mathcal J(G)$ has the following data.
+Its depots are $j_h$ for $h\in[\delta]$ and a dummy depot $j_0$, all with $g=0$ and capacity $D_0$. For every client $h$ and every $\rho\in[D_0]$ a factory $(h,\rho)$ has capacity $\rho$, opening cost
+\[
+\idf{op}_h(\rho)=\min_{u\in[n_2]}\bigl(U_h(u)-U^{\min}_h+(n_2-u)\,\rho\bigr),
+\]
+an arc of cost $0$ to $j_h$ and no other arc, and a dummy factory of capacity $D_0$ and opening cost $0$ has an arc of cost $0$ to $j_0$ and no other arc.
+For every $i\in I_0$ a customer $k_i$, whose part of $\mathcal J(G)$ Figure~\ref{fig:jg} shows, has demand $b_i$, arcs from $j_h$ of cost $c_{ih}$ for $h\in\access_i$, an arc from $j_0$ of cost $n_2$ and no other arc. The budget is $B'=B-\sum_hU^{\min}_h+n_2D_0$, and if $B'<0$ the instance is replaced by a fixed no-instance with budget $0$, one factory with opening cost $0$ and capacity $1$, one depot with $g=0$ and capacity $2$ and one customer of demand $2$, both arcs of cost $0$.
+
+\begin{lemma}\label{lem:jricover}
+Let $\idf{op}_h(0)=0$ and let $\covcost_h(\rho)=\min\{\sum_{\rho'\in \mathcal S}\idf{op}_h(\rho'):\mathcal S\subseteq[D_0],\ \sum_{\rho'\in \mathcal S}\rho'\ge \rho\}$ be the covering cost of the factories of client $h$. Then $\covcost_h(\rho)=\idf{op}_h(\rho)$ for every $\rho\in\{0,\dots,D_0\}$.
+\end{lemma}
+\begin{proof}
+Extend $\idf{op}_h$ to all integers $\rho\ge0$ by its formula, which gives $\idf{op}_h(0)=\min_u(U_h(u)-U^{\min}_h)=0$. Every affine function $\rho\mapsto U_h(u)-U^{\min}_h+(n_2-u)\rho$ has a nonnegative intercept and a nonnegative slope, so their minimum $\idf{op}_h$ is nondecreasing.
+It is also subadditive. For $\rho,\rho'\ge0$ pick prices $u$ and $u'$ attaining $\idf{op}_h(\rho)$ and $\idf{op}_h(\rho')$ with $n_2-u\le n_2-u'$, so that $\idf{op}_h(\rho)+\idf{op}_h(\rho')\ge U_h(u)-U^{\min}_h+(n_2-u)(\rho+\rho')\ge\idf{op}_h(\rho+\rho')$, because $U_h(u')-U^{\min}_h\ge0$.
+The set $\mathcal S=\{\rho\}$ for $\rho\ge1$, and $\mathcal S=\emptyset$ for $\rho=0$, gives $\covcost_h(\rho)\le\idf{op}_h(\rho)$. Conversely every $\mathcal S$ with $\sum_{\rho'\in \mathcal S}\rho'\ge \rho$ costs $\sum_{\rho'\in \mathcal S}\idf{op}_h(\rho')\ge\idf{op}_h(\sum_{\rho'\in \mathcal S}\rho')\ge\idf{op}_h(\rho)$ by subadditivity and monotonicity.
+\end{proof}
+
+The next lemma reads the optimum of $\mathcal J(G)$ as a hinge value.
+
+\begin{lemma}\label{lem:jrivalue}
+With absent arcs allowed, the optimum of $\mathcal J(G)$ before the replacement by a fixed no-instance is $\min_{\mathbf u}\idf{hv}(\mathbf u)-\sum_hU^{\min}_h+n_2D_0$, the minimum taken over the price vectors of $\mathcal I(G)$.
+\end{lemma}
+\begin{proof}
+The total demand is $D_0$. Fix a feasible design with an integral trimmed routing (Proposition~\ref{prop:oracle}), and let $\rho_h$ be the total shipment of the factories $(h,\cdot)$ and $\rho_0$ that of the dummy factory. Factories of client $h$ reach only $j_h$, so $\rho_h$ is the throughput of $j_h$, and $\rho_0+\sum_h\rho_h=D_0$.
+The open factories of client $h$ have capacity at least $\rho_h$, so by Lemma~\ref{lem:jricover} they cost at least $\idf{op}_h(\rho_h)$, while depots and first-stage arcs cost nothing. The second stage costs at least the value $\idf{tr}(\rho)$ of a cheapest transportation from the supplies $\rho_0$ at $j_0$ and $\rho_h$ at $j_h$ to the demands $b_i$ along the arcs present, so the design costs at least $\sum_h\idf{op}_h(\rho_h)+\idf{tr}(\rho)$.
+Conversely, for integers $\rho\ge0$ with sum $D_0$ and $\idf{tr}(\rho)<\infty$, open all depots, the dummy factory and for every $h$ with $\rho_h\ge1$ the factory $(h,\rho_h)$, which costs $\idf{op}_h(\rho_h)$. Ship $\rho_h$ from it to $j_h$, $\rho_0\le D_0$ from the dummy factory to $j_0$, and route the second stage by a cheapest transportation, so that no depot carries more than $D_0$. Hence the optimum equals $\min_\rho\bigl(\sum_h\idf{op}_h(\rho_h)+\idf{tr}(\rho)\bigr)$.
+
+By the definition of $\idf{op}_h$, a sum of minima over separate prices is a minimum over price vectors, so this optimum equals
+\[
+\min_{\mathbf u}\Bigl[\sum_h\bigl(U_h(u_h)-U^{\min}_h\bigr)+\min_\rho\Bigl(\sum_h(n_2-u_h)\rho_h+\idf{tr}(\rho)\Bigr)\Bigr].
+\]
+For fixed $\mathbf u$ the inner minimum is the cost of serving every customer $k_i$ from depots without capacity, at the unit cost $n_2-u_h+c_{ih}$ through $j_h$ for $h\in\access_i$ and $n_2$ through $j_0$, with free supplies.
+Such a problem separates over the customers, and $k_i$ is served best by sending its whole demand $b_i$ through a cheapest depot, which is integral. The inner minimum is therefore $\sum_{i\in I_0}b_i\min\{n_2,\min_{h\in\access_i}(n_2-u_h+c_{ih})\}=n_2D_0-\sum_{i\in I_0}b_i\max\{0,\max_{h\in\access_i}(u_h-c_{ih})\}$.
+Adding $\sum_h(U_h(u_h)-U^{\min}_h)$ and comparing with \eqref{eq:hv} gives $\idf{hv}(\mathbf u)-\sum_hU^{\min}_h+n_2D_0$.
+\end{proof}
+
+\begin{theorem}\label{thm:jri}
+Under unary encoding single-product \mptB{} is \W{1}-hard parameterized by $|J|+r_I$, already with $g\equiv0$, every depot capacity equal to the total demand, and $\sigma_1=1$ when absent arcs are allowed or $\sigma_1=2$ when all arcs are present. Hence it is also \W{1}-hard parameterized by $|J|+r_I+\sigma_1$, and it is in \XP{} for $|J|$ by Proposition~\ref{prop:xpunary}.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:jrivalue}, $\mathcal J(G)$ has optimum at most $B'$ exactly when $\min\idf{hv}\le B$, which by Lemma~\ref{lem:hingeclique} happens exactly when $G$ has a multicolored clique, and if $B'<0$ there is no clique because every optimum is nonnegative.
+Every number of $\mathcal J(G)$ is bounded by $\max_{h,u}U_h(u)+n_2D_0+\max(B,0)+n_2$, which is polynomial in $n_2$ and $k_0$ by Lemma~\ref{lem:hingeclique}. The number $|I|=\delta D_0+1$ of factories is polynomial because $D_0$ is a sum of capacities of $\mathcal I(G)$, which are polynomial by the same lemma, so the map runs in polynomial time with unary data.
+The factories $(h,\cdot)$ share the row with cost $0$ at $j_h$ and $\infty$ elsewhere, the dummy factory has a row of its own, and no factory has capacity zero, so $r_I=\delta+1=|J|$ and $\sigma_1=1$, and the parameter is $2\delta+2=4k_0+2$.
+Replacing every absent arc by an arc of cost $1+\max(B',c_{\max})$, with $c_{\max}$ the largest finite unit cost, keeps the answer by the argument in the proof of Proposition~\ref{prop:embed}, keeps the factory classes and gives $\sigma_1=2$. The replacement also completes the second stage, which adds one value to $\sigma_2$ and changes the customer columns but not $r_I$.
+\end{proof}
+
+In the instances of Theorem~\ref{thm:jri} both $|J|$ and $r_I$ grow with $k_0$, and unless $\FPT=\W{1}$ neither can stay bounded in such a reduction, because the unary problem is polynomial for fixed $|J|$ by Proposition~\ref{prop:xpunary} and \FPT\ in $|J|$ for fixed $r_I$ by Proposition~\ref{prop:fixedri}, whose polynomial degree grows with $r_I$.
+
+\begin{proposition}\label{prop:fixedri}
+Single-product \mptB{} with unary data, unit costs in $\mathbb N\cup\{\infty\}$ and total demand $D$ is solvable in time $2^{|J|}(D+1)^{r_I}N^{O(1)}$.
+\end{proposition}
+\begin{proof}
+Cap the capacities at $D$ by Lemma~\ref{lem:capagg}(a) and aggregate the factories into the $r_I$ classes $\Omega$ with covering costs $\covcost_\Omega$, keeping the customers. Applied to every set $Z$ of open depots, the aggregation argument in the proof of Theorem~\ref{thm:corerows} shows that $\OPT$ is the minimum of $\sum_\Omega\covcost_\Omega(\vartheta_\Omega)+\sum_{j\in Z}g_j+\idf{mcf}_Z(\vartheta)$ over sets $Z\subseteq J$ and integral loads $\vartheta$ with sum $D$. Here $\idf{mcf}_Z(\vartheta)$ is the cost of a cheapest flow from the supplies $\vartheta_\Omega$ through the depots of $Z$, with capacities $p_j$, to the customers along the arcs present. There are $2^{|J|}$ sets $Z$ and at most $(D+1)^{r_I}$ vectors $\vartheta$, each priced by one minimum-cost flow computation.
+\end{proof}
+
+The remaining way to weaken the parameter of Theorem~\ref{thm:slice} is to bound the outer layers, not the depots.
+
+\subsection{Few factories and few customers}\label{sec:two-ik}
+
+Bounding the factories and the customers together already gives \W{1}-hardness by Theorem~\ref{thm:jhard}(c), whose instances have a single customer but unboundedly many distinct unit costs. This subsection keeps the hardness with two distinct unit costs, which the parameter sets containing $\sigma$ or $\sigma_1$ need, and then shows that $r_I+r_K$ alone gives membership in \XP.
+A depot that links one factory to one customer and whose opening cost equals its capacity is saturated once the budget equals the total demand, so it acts as a number on an edge of a small bipartite graph between factories and customers. Choosing the open depots then amounts to choosing edge values whose sums at every vertex hit prescribed targets. The first step encodes Multicolored Clique into this exact-sum problem.
+
+\begin{definition}[Edge-List Exact Factor]\label{def:elf}
+An instance of \textsc{Elf} consists of a bipartite multigraph with sides $\mathcal H_1$ and $\mathcal H_2$ and edge multiset $F$, a finite list $\Lambda_e\subseteq\mathbb N$ for every edge $e$, a target $\upsilon_v\in\mathbb N$ for every vertex $v$, and a level $\idf{lv}(e)\in\{0,\dots,4\}$ for every edge, all numbers in unary. Every vertex has degree at most three, and the edges at a vertex, parallel edges included, have pairwise distinct levels. The question is whether there are values $\idc{ev}_e\in\Lambda_e$ with $\sum_{e\ni v}\idc{ev}_e=\upsilon_v$ for every vertex $v$.
+\end{definition}
+
+The source problem is again Multicolored Clique, now with the vertex set $V=[n_1]$ partitioned into the classes $V_1,\dots,V_{k_0}$, $k_0\ge2$. A set of integers is a Sidon set if all sums of two of its elements, repetition allowed, are distinct up to the order of the summands, which is what lets one edge value name a pair of vertices.
+
+\begin{lemma}\label{lem:sidon}
+Let $\idc{sb}=2n_1+1$ and $\idf{sd}(\hat v)=\hat v+\idc{sb}\cdot \hat v^2$ for $\hat v\in[n_1]$. Then $\idf{sd}$ is injective with values at most $n_1+\idc{sb}\cdot n_1^2$, and $\idf{sd}(\hat v)+\idf{sd}(\hat v')=\idf{sd}(\hat v'')+\idf{sd}(\hat v''')$ implies $\{\hat v,\hat v'\}=\{\hat v'',\hat v'''\}$ as multisets, so the image of $\idf{sd}$ is a Sidon set.
+\end{lemma}
+\begin{proof}
+The sum $\idf{sd}(\hat v)+\idf{sd}(\hat v')=(\hat v+\hat v')+\idc{sb}\cdot(\hat v^2+\hat v'^2)$ with $0<\hat v+\hat v'<\idc{sb}$ determines $\hat v+\hat v'$ as its residue modulo $\idc{sb}$ and $\hat v^2+\hat v'^2$ as its quotient. Then $\hat v\hat v'=((\hat v+\hat v')^2-(\hat v^2+\hat v'^2))/2$ is determined, and $\hat v$ and $\hat v'$ are the two roots, counted with multiplicity, of $X^2-(\hat v+\hat v')X+\hat v\hat v'$.
+\end{proof}
+
+\begin{lemma}\label{lem:mcc}
+A polynomial-time map sends every instance of Multicolored Clique with $k_0\ge2$ classes to an equivalent instance of \textsc{Elf} with $|\mathcal H_1|=|\mathcal H_2|=3k_0(k_0-1)/2$ and all numbers in $O(n_1^6)$.
+\end{lemma}
+\begin{proof}
+Put $\idc{sc}=n_1+\idc{sb}\cdot n_1^2+1$, $\idc{hb}=4\idc{sc}+1$ and $\idc{Sd}_a=\{\idf{sd}(\hat v):\hat v\in V_a\}$, so that $1\le\varpi<\idc{sc}$ for every $\varpi\in\idc{Sd}_a$ by Lemma~\ref{lem:sidon}. Fix for every class $a$ a cyclic order of the other classes, and write $\idf{pr}_a(a')$ for the class before $a'$ in it.
+The side $\mathcal H_1$ has a vertex $\mathsf v^1_{a,a'}$ for every ordered pair $a\ne a'$ and a vertex $\mathsf v^4_{aa'}$ for every pair $a<a'$, and $\mathcal H_2$ has $\mathsf v^2_{a,a'}$ and $\mathsf v^3_{aa'}$ likewise, where $\mathsf v^3_{a'a}$ and $\mathsf v^4_{a'a}$ mean $\mathsf v^3_{aa'}$ and $\mathsf v^4_{aa'}$.
+For every ordered pair $a\ne a'$ the edge $\mathsf e^1_{a,a'}$ joins $\mathsf v^1_{a,a'}$ to $\mathsf v^2_{a,\idf{pr}_a(a')}$ with list $\{\varpi+\idc{hb}\cdot \varpi:\varpi\in\idc{Sd}_a\}$ and level $0$, and $\mathsf e^2_{a,a'}$ joins $\mathsf v^1_{a,a'}$ to $\mathsf v^2_{a,a'}$ with list $\{\idc{sc}-\varpi:\varpi\in\idc{Sd}_a\}$ and level $1$.
+The edges $\mathsf e^3_{a,a'}$ from $\mathsf v^1_{a,a'}$ to $\mathsf v^3_{aa'}$ and $\mathsf e^4_{a,a'}$ from $\mathsf v^4_{aa'}$ to $\mathsf v^2_{a,a'}$ have list $\{\idc{hb}\cdot(\idc{sc}-\varpi):\varpi\in\idc{Sd}_a\}$ and level $2$ if $a<a'$ and $3$ otherwise. For $a<a'$ the edge $\mathsf e_{aa'}$ joins $\mathsf v^4_{aa'}$ to $\mathsf v^3_{aa'}$ with list $\{\idc{hb}\cdot(\idf{sd}(\hat v)+\idf{sd}(\hat v')):\hat v\in V_a,\ \hat v'\in V_{a'},\ \hat v\hat v'\in E\}$ and level $4$.
+The targets are $\idc{sc}+\idc{hb}\cdot \idc{sc}$ at every $\mathsf v^1_{a,a'}$ and $\mathsf v^2_{a,a'}$ and $2\idc{hb}\cdot \idc{sc}$ at every $\mathsf v^3_{aa'}$ and $\mathsf v^4_{aa'}$.
+The list of $\mathsf e_{aa'}$ is empty when no edge of $G$ joins $V_a$ and $V_{a'}$, which Definition~\ref{def:elf} allows and which correctly gives a no-instance.
+
+\begin{figure}[!htb]
+\centering
+\input{figures/fig_elf}
+\caption{Class cycle and pair gadget of Lemma~\ref{lem:mcc} for $k_0=3$, with $\mathcal H_1$ as squares, $\mathcal H_2$ as circles and edge levels.}\label{fig:elf}
+\end{figure}
+Figure~\ref{fig:elf} shows the case $k_0=3$ around the class $a=1$, whose cyclic order is $2,3$, and the pair $1<2$. The vertex $\mathsf v^1_{a,a'}$ meets $\mathsf e^1_{a,a'}$, $\mathsf e^2_{a,a'}$ and $\mathsf e^3_{a,a'}$, of levels $0$, $1$ and $2$ or $3$, and $\mathsf v^2_{a,a'}$ meets $\mathsf e^2_{a,a'}$, $\mathsf e^1_{a,a''}$ for the class $a''$ after $a'$ and $\mathsf e^4_{a,a'}$, of levels $1$, $0$ and $2$ or $3$.
+For $a<a'$ the vertices $\mathsf v^3_{aa'}$ and $\mathsf v^4_{aa'}$ meet the edges $\mathsf e^3_{a,a'}$, $\mathsf e^3_{a',a}$, $\mathsf e_{aa'}$, respectively $\mathsf e^4_{a,a'}$, $\mathsf e^4_{a',a}$, $\mathsf e_{aa'}$, of levels $2$, $3$ and $4$, so the degrees and levels are as Definition~\ref{def:elf} requires.
+For every class $a$ the edges $\mathsf e^1_{a,a'}$ and $\mathsf e^2_{a,a'}$ form one cycle through the $2(k_0-1)$ vertices $\mathsf v^1_{a,a'}$ and $\mathsf v^2_{a,a'}$, two parallel edges when $k_0=2$, and hence $|\mathcal H_1|=|\mathcal H_2|=k_0(k_0-1)+k_0(k_0-1)/2$.
+
+Every list value of $\mathsf e^1$ to $\mathsf e^4$ determines its element $\varpi\in\idc{Sd}_a$, written $\varpi_e$. Every list value has the form $\alpha+\idc{hb}\cdot \alpha'$ with a low part $\alpha$ and a high part $\alpha'$ given by
+\begin{equation}\label{eq:digits}
+(\alpha,\alpha')=(\varpi,\varpi)\text{ on }\mathsf e^1,\quad(\idc{sc}-\varpi,0)\text{ on }\mathsf e^2,\quad(0,\idc{sc}-\varpi)\text{ on }\mathsf e^3,\mathsf e^4,\quad(0,\idf{sd}(\hat v)+\idf{sd}(\hat v'))\text{ on }\mathsf e_{aa'}.
+\end{equation}
+Every low part $\alpha$ is at most $\idc{sc}$, so the low parts at a vertex sum to at most $3\idc{sc}<\idc{hb}$, and the low part of every target, $\idc{sc}$ or $0$, is below $\idc{hb}$ as well. Two numbers $\alpha_0+\idc{hb}\cdot \alpha'_0$ and $\alpha_1+\idc{hb}\cdot \alpha'_1$ with $0\le\alpha_0,\alpha_1<\idc{hb}$ are equal only if $\alpha_0=\alpha_1$ and $\alpha'_0=\alpha'_1$, so a vertex equation holds if and only if the low parts and the high parts $\alpha'$ match separately.
+At $\mathsf v^1_{a,a'}$ the low parts and the high parts give
+\begin{equation}\label{eq:vone}
+\varpi_{\mathsf e^1_{a,a'}}+\idc{sc}-\varpi_{\mathsf e^2_{a,a'}}=\idc{sc}\qquad\text{and}\qquad\varpi_{\mathsf e^1_{a,a'}}+\idc{sc}-\varpi_{\mathsf e^3_{a,a'}}=\idc{sc},
+\end{equation}
+so $\varpi_{\mathsf e^1_{a,a'}}=\varpi_{\mathsf e^2_{a,a'}}=\varpi_{\mathsf e^3_{a,a'}}$.
+At $\mathsf v^2_{a,a'}$ they give in the same way $\varpi_{\mathsf e^2_{a,a'}}=\varpi_{\mathsf e^1_{a,a''}}=\varpi_{\mathsf e^4_{a,a'}}$ for the class $a''$ after $a'$. Following the cycle of class $a$, all its edges and the edges $\mathsf e^3_{a,a'}$ and $\mathsf e^4_{a,a'}$ therefore carry one element $\idf{sd}(\hat v_a)$ with $\hat v_a\in V_a$.
+At $\mathsf v^3_{aa'}$ the low parts are all zero, and for the edge $\hat v\hat v'$ chosen on $\mathsf e_{aa'}$, with $\hat v\in V_a$ and $\hat v'\in V_{a'}$, the high parts give
+\begin{equation}\label{eq:vthree}
+(\idc{sc}-\idf{sd}(\hat v_a))+(\idc{sc}-\idf{sd}(\hat v_{a'}))+\idf{sd}(\hat v)+\idf{sd}(\hat v')=2\,\idc{sc}.
+\end{equation}
+Lemma~\ref{lem:sidon} gives $\{\hat v,\hat v'\}=\{\hat v_a,\hat v_{a'}\}$, and since the classes are disjoint $\hat v=\hat v_a$ and $\hat v'=\hat v_{a'}$, so $\hat v_a\hat v_{a'}\in E$ for all $a<a'$ and the vertices $\hat v_a$ form a multicolored clique. The equation at $\mathsf v^4_{aa'}$ is the same and adds nothing.
+Conversely a multicolored clique $(\hat v_a)$ gives every edge of class $a$ the value with $\varpi=\idf{sd}(\hat v_a)$ and $\mathsf e_{aa'}$ the value $\idc{hb}\cdot(\idf{sd}(\hat v_a)+\idf{sd}(\hat v_{a'}))$, which lies in its list because $\hat v_a\hat v_{a'}\in E$, and all equations hold by substitution. The largest number is $2\idc{hb}\cdot \idc{sc}\in O(n_1^6)$, lists have at most $n_1^2$ entries, and the map runs in polynomial time.
+\end{proof}
+
+The second step replaces every pair of an edge and a list value by a depot whose opening cost equals its capacity, a number with three digits.
+The top digit counts depots, and since a vertex has degree at most three it forces exactly as many open depots at a vertex as it has edges. The middle digit is the weight $4^{\idf{lv}(e)}$ of the edge, and since the levels at a vertex are distinct and at most three depots meet it, base four forces exactly one open depot per edge. The low digit is the list value, which must then meet the target of the vertex.
+
+\begin{lemma}\label{lem:elfdepot}
+A polynomial-time map sends every instance of \textsc{Elf} to an equivalent instance of single-product \mptB{} with unary data, $|I|=|\mathcal H_1|$, $|K|=|\mathcal H_2|$, $f\equiv0$, $g_j=p_j$ for every depot $j$ and $B=D$. In this instance every depot has one arc from a factory and one arc to a customer, both of unit cost zero, and all other arcs are absent.
+\end{lemma}
+\begin{proof}
+If $\sum_{v\in\mathcal H_1}\upsilon_v\ne\sum_{v\in\mathcal H_2}\upsilon_v$ we output a fixed no-instance, which is correct because a solution counts every edge value once on each side. This instance has one factory of capacity $1$, one customer of demand $2$ and one depot with $p=g=1$ between them, with $f=0$, arcs of cost $0$ and $B=D=2$. Otherwise let $\Lambda^*$ be the largest list entry or target, $\idc{lu}=3\Lambda^*+1$, $\idc{cu}=3(256\,\idc{lu}+\Lambda^*)+1$ and $\idf{lw}(v)=\sum_{e\ni v}4^{\idf{lv}(e)}$.
+The factories are the vertices of $\mathcal H_1$ and the customers those of $\mathcal H_2$. For every edge $e$ from $v$ to $v'$ and every $\idc{ev}\in\Lambda_e$ a depot $j(e,\idc{ev})$ has $p=g=\idc{cu}+\idc{lu}\cdot 4^{\idf{lv}(e)}+\idc{ev}$ and arcs $v\to j(e,\idc{ev})\to v'$ of unit cost zero.
+A vertex $v$ of degree $\deg(v)$ becomes a factory of capacity, or a customer of demand, $\deg(v)\cdot\idc{cu}+\idc{lu}\cdot \idf{lw}(v)+\upsilon_v$. Both sides then total $|F|\,\idc{cu}+\idc{lu}\cdot \sum_{e\in F}4^{\idf{lv}(e)}+\sum_{v\in\mathcal H_1}\upsilon_v$, so the total capacity of the factories equals $D$.
+
+In a design of cost at most $B$ every unit of demand passes through an open depot, so $\sum_{j\text{ open}}p_j\ge D=B\ge\sum_{j\text{ open}}g_j=\sum_{j\text{ open}}p_j$. Every open depot is therefore saturated, the open depots deliver exactly $D$ units, and since the factory capacities total $D$ and \eqref{eq:C1} requires at least the demand at every customer, every factory ships its whole capacity and every customer receives exactly its demand.
+A depot $j(e,\idc{ev})$ receives only from one endpoint of $e$ and ships only to the other, so the capacities of the open depots on the edges at $v$ sum to the capacity or demand of $v$. Write $\idf{cnt}(e)$ for the number of open depots of the form $j(e,\idc{ev})$. A vertex of degree zero is a factory or a customer without arcs, which ships or receives nothing, so for $\upsilon_v>0$ both instances are no-instances and for $\upsilon_v=0$ the vertex plays no role, and we may assume $\deg(v)\ge1$ below.
+If $\sum_{e\ni v}\idf{cnt}(e)\ge\deg(v)+1$ this sum exceeds $(\deg(v)+1)\cdot\idc{cu}$, which is larger than the value at $v$, because $\idc{cu}>768\,\idc{lu}+\Lambda^*\ge\idc{lu}\cdot \idf{lw}(v)+\upsilon_v$. If $\sum_{e\ni v}\idf{cnt}(e)\le\deg(v)-1$ the sum is at most $(\deg(v)-1)(\idc{cu}+256\,\idc{lu}+\Lambda^*)$, which is below $\deg(v)\cdot\idc{cu}$ because $\deg(v)\le3$ and $2(256\,\idc{lu}+\Lambda^*)<\idc{cu}$.
+Hence $\sum_{e\ni v}\idf{cnt}(e)=\deg(v)$, and the remaining parts satisfy $\idc{lu}\cdot \sum_{e\ni v}\idf{cnt}(e)4^{\idf{lv}(e)}+\sum\idc{ev}=\idc{lu}\cdot \idf{lw}(v)+\upsilon_v$, where $\sum\idc{ev}\le3\Lambda^*<\idc{lu}$ and $\upsilon_v<\idc{lu}$, so $\sum\idc{ev}=\upsilon_v$ and $\sum_{e\ni v}\idf{cnt}(e)4^{\idf{lv}(e)}=\sum_{e\ni v}4^{\idf{lv}(e)}$.
+The levels at $v$ are distinct and every $\idf{cnt}(e)\le3$ is a digit in base four, so $\idf{cnt}(e)=1$ for every edge at $v$. Every edge thus has one open depot $j(e,\idc{ev}_e)$ with $\idc{ev}_e\in\Lambda_e$, and the sums $\sum\idc{ev}=\upsilon_v$ make these values a solution of the \textsc{Elf} instance.
+Conversely a solution opens all factories and the depots $j(e,\idc{ev}_e)$ and routes $p_j$ through each of them, which meets every capacity and demand exactly at cost $\sum_jp_j=D=B$. All numbers are polynomial in $\Lambda^*$ and there are $\sum_e|\Lambda_e|$ depots.
+\end{proof}
+
+\begin{theorem}\label{thm:ik}
+Under unary encoding, single-product \mptB{} parameterized by $|I|+|K|$ is \W{1}-hard, already on instances with $|I|=|K|$, $f\equiv0$, $g_j=p_j$ for every depot $j$ and $B=D$ in which every depot has one arc from a factory and one arc to a customer and every arc that is present has unit cost zero. It remains \W{1}-hard when every absent arc is replaced by an arc of unit cost $B+1$, so that $\sigma=2$, and it is in \XP{} for $|I|+|K|$.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:mcc} and~\ref{lem:elfdepot} compose to a polynomial-time map from Multicolored Clique with $k_0$ classes to instances with $|I|+|K|=3k_0(k_0-1)$, which is a parameterized reduction. For the finite variant, Proposition~\ref{prop:oracle} gives for every design an integral routing of least cost, and a routing of cost at most $B$ then uses no arc of cost $B+1$, so the answer is unchanged. The \XP{} bound is the second bound of Proposition~\ref{prop:xpunary} with $|L|=1$, applied after the same replacement, which yields an instance of Definition~\ref{def:inst} with complete stages.
+\end{proof}
+
+With one finite cost value on the arcs that are present, $\sigma=1$, so unless $\FPT=\W{1}$ the problem is not \FPT{} in $|I|+|K|+\sigma$, while Theorem~\ref{thm:slice} makes it \FPT{} in $|J|+\sigma$. Aggregating both outer layers by profile, as in the proof of Theorem~\ref{thm:slice}, removes the guess of open factories behind the \XP{} bound of Theorem~\ref{thm:ik} and replaces the sizes by the profile counts. The resulting program processes the depots in order and records the load already drawn from every factory class and the demand still missing at every customer class, and the covering costs of the factory classes are paid once at the end.
+
+\begin{theorem}\label{thm:rirk}
+Single-product \mptB{} with unary data and unit costs in $\mathbb N\cup\{\infty\}$ is solvable with $O\big(|J|(r_I+r_K)(D+1)^{r_I+r_K+2}+|I|D+(|I|+|K|)|J|\big)$ arithmetic operations on numbers of polynomial bit length, where $D=\sum_kq_k$. Hence it is in \XP\ parameterized by $r_I+r_K$, and by Lemma~\ref{lem:dominance} in \XP\ for every parameter set $\parset$ with $\{r_I,r_K\}\preceq\parset$, such as $\{r_I,|K|\}$ and $\{|I|,|K|\}$.
+\end{theorem}
+\begin{proof}
+If $D=0$ the empty design costs $0$, and if $D>0$ and $J=\emptyset$ the answer is no, so let $D\ge1$ and $|J|\ge1$. Cap the capacities at $D$ by Lemma~\ref{lem:capagg}(a), and form the $r_I$ classes $\Omega$ of factories with covering costs $\covcost_\Omega$ and the at most $r_K$ classes $\mathcal C$ of customers of demand $q(\mathcal C)$ as in the proof of Theorem~\ref{thm:slice}.
+An aggregated routing is a pair of nonnegative integer arrays $(x_{\Omega j})$ and $(w_{j\mathcal C})$ that vanish on absent arcs, such that the throughput $\idc{th}_j=\sum_\Omega x_{\Omega j}=\sum_{\mathcal C}w_{j\mathcal C}$ satisfies $\idc{th}_j\le p_j$ for every depot $j$ and $\sum_jw_{j\mathcal C}=q(\mathcal C)$ for every class $\mathcal C$.
+With $\vartheta_\Omega=\sum_jx_{\Omega j}$ its value is $\idf{av}(x,w)=\sum_\Omega\covcost_\Omega(\vartheta_\Omega)+\sum_{j:\idc{th}_j>0}g_j+\sum_{\Omega,j}c_{\Omega j}x_{\Omega j}+\sum_{j,\mathcal C}d_{j\mathcal C}w_{j\mathcal C}$, and we begin by showing that $\OPT$ is the least value $V^*$ of an aggregated routing.
+
+For $V^*\le\OPT$ take an optimal design with an integral trimmed routing (Proposition~\ref{prop:oracle}) and sum the shipments over the members of every class. Trimming makes both sums at a depot equal to its throughput, at most $p_jz_j$ by \eqref{eq:C4}, so a depot with positive throughput is open, and the open factories of $\Omega$ carry $\vartheta_\Omega$ units, so $\covcost_\Omega(\vartheta_\Omega)\le\sum_{i\in\Omega}f_iy_i$. The members of a class share their unit costs, so $\idf{av}(x,w)\le\OPT$.
+For $\OPT\le V^*$ take an aggregated routing of finite value, open a set $Y'_\Omega$ attaining $\covcost_\Omega(\vartheta_\Omega)$ in every class and exactly the depots with positive throughput, split the shipments of $\Omega$ over $Y'_\Omega$ by filling these factories in turn and split $w_{j\mathcal C}$ over $\mathcal C$ by the northwest-corner rule, which gives a routing of the opened design of cost $\idf{av}(x,w)$.
+
+The dynamic program orders the depots as $1,\dots,|J|$ and uses states $(\ell,\bar q)$, where $\ell_\Omega\in\{0,\dots,D\}$ is the load drawn so far from class $\Omega$ and $\bar q_{\mathcal C}\in\{0,\dots,q(\mathcal C)\}$ is the residual demand of class $\mathcal C$. Its table satisfies the invariant
+\begin{equation}\label{eq:rirkinv}
+\mathsf{DP}_j(\ell,\bar q)=\min\Bigl\{\sum_{j'\le j}\Bigl(\sum_\Omega c_{\Omega j'}x_{\Omega j'}+\sum_{\mathcal C}d_{j'\mathcal C}w_{j'\mathcal C}+g_{j'}[\idc{th}_{j'}>0]\Bigr)\Bigr\},
+\end{equation}
+over the arrays of the depots $j'\le j$ that vanish on absent arcs, satisfy $\sum_\Omega x_{\Omega j'}=\sum_{\mathcal C}w_{j'\mathcal C}=\idc{th}_{j'}\le p_{j'}$ and lead from $(0,q)$ to $(\ell,\bar q)$, that is, $\ell_\Omega=\sum_{j'\le j}x_{\Omega j'}$ and $\bar q_{\mathcal C}=q(\mathcal C)-\sum_{j'\le j}w_{j'\mathcal C}$.
+A step at depot $j$ chooses the increments $x_{\cdot j}$ and $w_{j\cdot}$ of the state, so $\mathsf{DP}_j$ is the minimum of $\mathsf{DP}_{j-1}$ plus the cost of depot $j$ over the admissible increments, and induction on $j$ proves \eqref{eq:rirkinv}. Aggregated routings are exactly the admissible sequences from $(0,q)$ to a state $(\ell,0)$, with $\ell=\vartheta$, so $V^*=\min_\ell\bigl(\mathsf{DP}_{|J|}(\ell,0)+\sum_\Omega\covcost_\Omega(\ell_\Omega)\bigr)$.
+
+There are at most $(D+1)^{r_I}\prod_{\mathcal C}(q(\mathcal C)+1)\le(D+1)^{r_I+r_K}$ states, and enumerating pairs of states at every depot already gives a polynomial bound for fixed $r_I+r_K$. For the stated bound, a step is split into $r_I+r_K$ substeps on states $(\ell,\bar q,\iota)$ with a counter $\iota\in\{0,\dots,p_j\}$ of the units in transit.
+Substep $\Omega$ adds $x_{\Omega j}$ to $\ell_\Omega$ and to $\iota$, then $g_j$ is charged if $\iota>0$, substep $\mathcal C$ subtracts $w_{j\mathcal C}$ from $\bar q_{\mathcal C}$ and from $\iota$, and only $\iota=0$ survives the step. The cost of a step is the sum of these terms and $\iota$ after the factory substeps is the throughput, so the substeps compute the same minimum.
+Each substep has at most $(D+1)^{r_I+r_K+1}$ states and $D+1$ choices, the covering tables cost $O(|I|D)$ and the grouping $O((|I|+|K|)|J|)$. Only the indices range up to $D$, and the costs enter only through additions and comparisons.
+\end{proof}
+
+Theorem~\ref{thm:rirk} improves for one product the second bound of Proposition~\ref{prop:xpunary} and the \XP\ bound of Theorem~\ref{thm:ik} to $N^{r_I+r_K+O(1)}\le N^{|I|+|K|+O(1)}$, without the factor $2^{|I|}$. It is \FPT\ in none of these parameters unless $\FPT=\W{1}$, since the instances of Theorem~\ref{thm:ik} with complete stages have $r_I+r_K+\sigma\le|I|+|K|+2$.
+
+\subsection{The single-product picture}\label{sec:two-picture}
+
+The results of this section and of Subsection~\ref{sec:baseline} determine the status of the single-product problem for every parameter set drawn from the sizes $|I|$, $|J|$, $|K|$ and the cost counts $r_I$, $r_K$, $\sigma$, $\sigma_1$ and $\sigma_2$. These counts are taken on instances with complete stages, that is, after every absent arc of a construction has received its finite replacement cost, as in the versions with all arcs present of Theorems~\ref{thm:jhard}, \ref{thm:jri} and~\ref{thm:ik}. The sets leave out $|L|$, because the status concerns one product, and the budget, which there also bounds the opened facilities, in which the problem is \W{2}-hard under unary encoding. The proof of Proposition~\ref{prop:covering} maps Set Cover with bound $t$, which is \W{2}-hard parameterized by $t$ \citep[Ch.~13]{Cygan2015}, to $B=t$ with small numbers, and every design of cost at most $B$ opens at most $B+1$ facilities. Two transfers complete the picture for the sets that contain neither $|J|$ nor a quantity of each outer layer, and Lemma~\ref{lem:dominance} carries every result to the sets that it dominates or that dominate it.
+
+\input{tables/j_single}
+\begin{corollary}\label{prop:mirror}
+With $|L|=1$ and unary data, \mptB{} is strongly \NP-hard (a) with $|I|=1$ and $\sigma=2$ and (b) with $|K|=1$ and $\sigma=2$. Hence it is \paraNP-hard for the parameters $|I|+\sigma$ and $|K|+\sigma$ even for unary data. For one product with $\sigma_1=\sigma_2=1$, finite unit costs and unary data the problem is solvable in polynomial time, and \CORE{\delta} with $c\in\{0,\infty\}$, hence with $\sigma=1$, is \NP-hard when $\delta$ is unbounded.
+\end{corollary}
+\begin{proof}
+Part (a) is the slice of Proposition~\ref{prop:covering}, with $c\equiv0$ and $d\in\{0,1\}$, and part (b) is the slice of Proposition~\ref{thm:numeric}, with $c\in\{0,1\}$ and $d\equiv0$, both with polynomially bounded numbers.
+If $c\equiv\bar c_1$ and $d\equiv\bar c_2$, a trimmed routing of a feasible design costs $(\bar c_1+\bar c_2)D_1$, so by Proposition~\ref{prop:feas} only two independent covering knapsacks remain, which unary data solve in polynomial time. The last claim is Set Cover with facilities as sets, $f=1$, $b$ equal to the number of elements, clients as elements with $\eta=1$, $c=0$ on membership and $c=\infty$ otherwise.
+\end{proof}
+
+The status of a parameter set depends on whether it contains $|J|$, $|I|$ and some cost information on each outer layer. We say that $\parset$ bounds the factory side if it contains $r_I$, $\sigma_1$ or $\sigma$, and that it bounds the customer side if it contains $r_K$, $|K|$, $\sigma_2$ or $\sigma$, and Table~\ref{tab:single} lists the outcomes.
+
+\begin{corollary}\label{cor:single}
+Let $\parset$ be a set of quantities among $|I|$, $|J|$, $|K|$, $r_I$, $r_K$, $\sigma$, $\sigma_1$ and $\sigma_2$, and consider single-product \mptB{} with complete stages parameterized by $\parset$.
+(a) Under binary encoding it is \FPT{} if $\{|I|,|J|\}\subseteq\parset$ and para-\NP-hard otherwise.
+(b) Under unary encoding it is \FPT{} if $|J|\in\parset$ and either $|I|\in\parset$ or $\parset$ bounds the factory side and the customer side. It is \W{1}-hard and in \XP{} if $|J|\in\parset$, $|I|\notin\parset$ and $\parset$ misses the factory side or the customer side, and also if $|J|\notin\parset$ and $\parset$ meets both $\{|I|,r_I\}$ and $\{|K|,r_K\}$. It is para-\NP-hard in the remaining case.
+The three outcomes are distinct unless $\Pclass=\NP$ or $\FPT=\W{1}$.
+\end{corollary}
+\begin{proof}
+(a) Remark~\ref{prop:fptsize} gives the first case. The first slice of Proposition~\ref{prop:weak} has $|J|=|K|=1$ and zero transport costs, so it fixes every quantity other than $|I|$ to $1$, and the second slice, with $|I|=|K|=1$, fixes every quantity other than $|J|$. A set without $|I|$ or without $|J|$ is therefore constant on one of these weakly \NP-hard slices.
+(b) If $|I|,|J|\in\parset$, Remark~\ref{prop:fptsize} applies. If $|J|\in\parset$ and $\parset$ bounds both sides, the relations of Lemma~\ref{lem:dominance}(d) give $\{r_I\}\preceq\parset$ and $\{r_K\}\preceq\parset$, hence $\{|J|,r_I,r_K\}\preceq\parset$ by Lemma~\ref{lem:dominance}(a) and~(e), and Theorem~\ref{thm:slice} with Lemma~\ref{lem:dominance}(b) gives \FPT.
+If $|J|\in\parset$, $|I|\notin\parset$ and $\parset$ misses the factory side, then $\parset\subseteq\{|J|,|K|,r_K,\sigma_2\}$, and if it misses the customer side, then $\parset\subseteq\{|J|,r_I,\sigma_1\}$. Theorems~\ref{thm:jhard}(a) and~\ref{thm:jri} with complete stages bound every quantity of these sets, and the first bound of Proposition~\ref{prop:xpunary} gives \XP.
+If $|J|\notin\parset$ and $\parset$ meets both sets, then $\{r_I,r_K\}\preceq\parset$ by $r_I\le|I|$ and $r_K\le|K|$, and Theorem~\ref{thm:rirk} gives \XP. The instances of Theorem~\ref{thm:ik} with complete stages have $r_I\le|I|$, $r_K\le|K|$ and $\sigma_1,\sigma_2\le\sigma=2$, so they bound every quantity of $\parset\subseteq\{|I|,|K|,r_I,r_K,\sigma,\sigma_1,\sigma_2\}$ by a function of $|I|+|K|$.
+In the remaining case $|J|\notin\parset$ and $\parset$ lies in $\{|K|,r_K,\sigma,\sigma_1,\sigma_2\}$ or in $\{|I|,r_I,\sigma,\sigma_1,\sigma_2\}$, whose quantities Corollary~\ref{prop:mirror}(b), respectively~(a), bounds by $2$ on a strongly \NP-hard slice. The last claim holds because a \W{1}-hard problem in \FPT\ gives $\FPT=\W{1}$ and a para-\NP-hard problem in \XP\ gives $\Pclass=\NP$.
+\end{proof}
+
+Table~\ref{tab:single} lists the outcomes through a lower set, from which membership follows for every set that dominates it, and an upper set, from which hardness follows for every set that it dominates, both by Lemma~\ref{lem:dominance}. For instance $\{|J|,r_K\}$ falls in the third row because $\{|J|\}\subseteq\{|J|,r_K\}\subseteq\{|J|,|K|,r_K,\sigma_2\}$, and S marks a strongly \NP-hard witnessing slice and weak a slice that is polynomial under unary data.
+
+Of the $256$ sets, $117$ are \FPT, $83$ are \W{1}-hard and in \XP\ and $56$ are para-\NP-hard under unary encoding, whereas under binary encoding only the $64$ sets that contain $|I|$ and $|J|$ are \FPT. Without Theorem~\ref{thm:rirk}, the $24$ sets that contain $r_I$ and one of $|K|$ and $r_K$ but neither $|I|$ nor $|J|$ would have no known membership in \XP.
+
+The algorithms behind the unary column use unary encoding only for the demands and the capacities, and every hardness in it carries over to binary costs, so Corollary~\ref{cor:single}(b) also holds when only these are unary.

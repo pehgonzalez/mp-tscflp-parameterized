@@ -1,0 +1,25 @@
+\begin{table}[!htb]
+\scriptsize
+\centering
+\caption{Closest works by model, parameter and kind of result, exact or approximate.}
+\label{tab:positioning}
+\begin{tabular}{@{}p{3.0cm}p{3.3cm}p{2.3cm}p{1.4cm}p{4.7cm}@{}}
+\toprule
+Work & Model & Parameter & Kind & Result\\
+\midrule
+\citet{PirkulJayaraman1998} & two-stage, multiproduct, capacity shared by products & none & heuristic & heuristic, \NP-completeness asserted\\
+\citet{MauriEtAl2021}, \citet{MoraisEtAl2022} & two-stage, multiproduct, splittable, per-product capacities & none & heuristic & metaheuristics, benchmark\\
+\citet{FellowsFernau2011}, \citet{Bentert2023} & uncapacitated, one stage, no metric assumed & facilities, customers, budget, opened facilities & exact & \FPT{} in facilities, customers or budget, no polynomial kernel in the budget unless the polynomial hierarchy collapses, \W{2}-complete in opened facilities and, with services of cost zero, in the budget, polynomial kernel in facilities plus customers \citep{Bentert2023}\\
+\citet{Hochbaum1982}, \citet{AardalChudakShmoys1999} & uncapacitated, one stage or $k$ levels & none & approximate & greedy approximation through Set Cover, $3$-approximation from a linear programming relaxation\\
+\citet{BusingGersingWrede2026} & single source, capacitated, customer preferences & none & exact & \NP-hard on paths, pseudo-polynomial on stars\\
+\citet{Adamczyk2019}, \citet{KongZhang2023}, \citet{CohenAddadLi2019} & capacitated $k$-median or $k$-facility location, metric & opened facilities & approximate & approximation in \FPT{} time\\
+\citet{HererEtAl1996}, \citet{Klose2008}, \citet{ChenLiLiang2025}, \citet{AnguloVanVyve2017} & fixed-charge transportation, single sink or charges on arcs & none, sources, trees & exact, approximate & exact methods, \NP-hardness, approximation scheme\\
+\citet{JansenKratschMarxSchlotter2013} & bin packing, unary sizes & number of bins & exact & \W{1}-hard, $n^{O(k)}$ dynamic program\\
+\citet{DomLokshtanovSaurabhVillanger2008} & capacitated dominating set, unit demands & treewidth and solution size & exact & \W{1}-hard\\
+\citet{TuyEtAl1996} & production-transportation, concave production costs & factories with concave costs & exact & strongly polynomial for a fixed number\\
+\citet{Zangwill1968}, \citet{EricksonMonmaVeinott1987} & uncapacitated single-commodity flow, concave arc costs & demand nodes & exact & forest support of extreme flows, subset dynamic program\\
+\citet{Gutin2012} & general factors, bipartite graph with sides $U$, $V$ & $|V|$ & exact & \FPT{} with lists of size at most one on $U$, \W{1}-hard with lists $\{0,r\}$ on $U$\\
+This paper & capacitated, one and two stages, one product, splittable & customers of the single-stage problem, index-set sizes, cost profiles, capacity values & exact & \FPT, \XP, \W{1}-hardness, and by transfer [T] para-\NP-hardness\\
+\bottomrule
+\end{tabular}
+\end{table}

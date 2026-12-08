@@ -1,0 +1,7 @@
+Highlights
+
+- Splittable capacitated location, unary data: W[1]-hard in the customers
+- One capacity value gives FPT, capacities 1 and a growing value give W[1]-hardness
+- With unsplittable demand the single-stage problem is FPT in the customers
+- One product, unary data: FPT in the depots plus factory and customer cost profiles
+- Dropping any one of these three counts gives W[1]-hardness under unary encoding

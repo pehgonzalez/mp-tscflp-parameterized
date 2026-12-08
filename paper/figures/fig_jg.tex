@@ -1,0 +1,35 @@
+\begin{tikzpicture}[x=1cm,y=0.85cm,
+  fac/.style={draw,rectangle,minimum height=4.6mm,minimum width=9mm,inner sep=1.5pt,font=\scriptsize},
+  dep/.style={draw,circle,minimum size=7.5mm,inner sep=0pt,font=\footnotesize},
+  cus/.style={draw,rectangle,rounded corners=2pt,fill=black!8,minimum size=6mm,inner sep=1.5pt,font=\footnotesize},
+  arc/.style={-{Stealth[length=1.6mm]},thick},
+  fl/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  % factories of client h
+  \node[fac] (h1) at (0,3.0) {$(h,1)$};
+  \node[font=\scriptsize] at (0,2.45) {$\vdots$};
+  \node[fac] (hD) at (0,1.8) {$(h,D_0)$};
+  % factories of client h'
+  \node[fac] (g1) at (0,0.6) {$(h',1)$};
+  \node[font=\scriptsize] at (0,0.05) {$\vdots$};
+  \node[fac] (gD) at (0,-0.6) {$(h',D_0)$};
+  % dummy factory
+  \node[fac] (d0) at (0,-1.8) {dummy};
+  % depots
+  \node[dep] (jh) at (3.2,2.4) {$j_h$};
+  \node[dep] (jg) at (3.2,0) {$j_{h'}$};
+  \node[dep] (j0) at (3.2,-1.8) {$j_0$};
+  % customer
+  \node[cus,label={[font=\scriptsize]right:demand $b_i$}] (k) at (7.0,0.3) {$k_i$};
+  \draw[arc] (h1) -- node[fl]{$0$} (jh);
+  \draw[arc] (hD) -- node[fl]{$0$} (jh);
+  \draw[arc] (g1) -- node[fl]{$0$} (jg);
+  \draw[arc] (gD) -- node[fl]{$0$} (jg);
+  \draw[arc] (d0) -- node[fl]{$0$} (j0);
+  \draw[arc] (jh) -- node[fl]{$c_{ih}$} (k);
+  \draw[arc] (jg) -- node[fl]{$c_{ih'}$} (k);
+  \draw[arc] (j0) -- node[fl]{$n_2$} (k);
+  \node[font=\scriptsize,align=left,anchor=east] at (-0.7,2.4) {capacity $t$\\cost $\idf{op}_h(t)$};
+  \node[font=\scriptsize,align=left,anchor=east] at (-0.7,0) {capacity $t$\\cost $\idf{op}_{h'}(t)$};
+  \node[font=\scriptsize,align=left,anchor=east] at (-0.7,-1.8) {capacity $D_0$\\cost $0$};
+  \node[font=\scriptsize,align=center] at (3.2,-2.75) {all depots: $g=0$, capacity $D_0$};
+\end{tikzpicture}

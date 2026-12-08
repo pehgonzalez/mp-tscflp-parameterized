@@ -1,21 +1,17 @@
-# LaTeX build artifacts
+# LaTeX build artifacts (main.pdf is kept)
 paper/*.aux
 paper/*.log
 paper/*.out
 paper/*.bbl
 paper/*.blg
+paper/*.abs
 paper/*.spl
 paper/*.toc
-paper/*.abs
-paper/figures/*.png
+# Builds
+code/build/
+*.o
 # Python
 __pycache__/
 *.pyc
-# Binaries and local builds
-code/build/
-*.exe
-*.o
-*.obj
-# Bulk generated instances (regenerated deterministically by code/tools/)
-code/data/instances_kstar/*.txt
-code/data/boundary600/*.txt
+# Output of new runs
+runs/

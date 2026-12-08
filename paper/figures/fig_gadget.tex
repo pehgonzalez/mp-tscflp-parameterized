@@ -1,0 +1,26 @@
+\begin{tikzpicture}[x=1cm,y=0.9cm,
+  cli/.style={draw,circle,minimum size=7mm,inner sep=0pt,font=\footnotesize},
+  sup/.style={draw,rectangle,minimum size=4.6mm,inner sep=1pt,font=\scriptsize},
+  fre/.style={draw,rectangle,rounded corners=1.5pt,fill=black!8,minimum size=4.6mm,inner sep=1.5pt,font=\scriptsize},
+  arc/.style={-{Stealth[length=1.6mm]},thick},
+  fl/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \node[cli] (ha) at (0,0) {$h_a$};
+  \node[cli] (hba) at (0,-2.6) {$\bar h_a$};
+  \node[cli] (hb) at (7,0) {$h_{a'}$};
+  \node[cli] (hbb) at (7,-2.6) {$\bar h_{a'}$};
+  \node[sup] (s1) at (-1.6,1.3) {$i_{h_a,1}$};
+  \node[sup] (s2) at (0,1.5) {$i_{h_a,u}$};
+  \node[sup] (s3) at (1.6,1.3) {$i_{h_a,n_2}$};
+  \draw[arc] (s1) -- node[fl]{$1$} (ha);
+  \draw[arc] (s2) -- node[fl]{$u$} (ha);
+  \draw[arc] (s3) -- node[fl]{$n_2$} (ha);
+  \node[fre,label={[font=\scriptsize]right:capacity $\idc{lc}$}] (lk) at (-1.4,-1.3) {link $\ell$};
+  \draw[arc] (lk) -- node[fl]{$\ell$} (ha);
+  \draw[arc] (lk) -- node[fl]{$n_2-\ell$} (hba);
+  \node[fre,label={[font=\scriptsize]above:capacity $\mu^+_{u_0\tilde u_0}$}] (pp) at (3.5,0.9) {pair $+$};
+  \draw[arc] (pp) -- node[fl]{$u_0-1$} (ha);
+  \draw[arc] (pp) -- node[fl]{$\tilde u_0-1$} (hb);
+  \node[fre,label={[font=\scriptsize]below:capacity $\mu^-_{u_0\tilde u_0}$}] (pm) at (3.5,-1.6) {pair $-$};
+  \draw[arc] (pm) -- node[fl]{$u_0-1$} (ha);
+  \draw[arc] (pm) -- node[fl]{$n_2+1-\tilde u_0$} (hbb);
+\end{tikzpicture}

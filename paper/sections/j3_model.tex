@@ -1,0 +1,222 @@
+\section{Problem, encodings and reductions between slices}\label{sec:model}
+
+The answer to the question of Section~\ref{sec:intro} depends on how the numbers are written, so this section fixes the model with the encoding of its numbers before it defines the parameters. It then collects what known reductions give at once and defines the single-stage core problem with the reductions that tie it to slices of the two-stage problem, which Sections~\ref{sec:core} and~\ref{sec:two} use.
+
+\subsection{Model and routing}\label{sec:model-routing}
+
+An instance has finite sets $I$, $J$, $K$ and $L$ of factories, depots, customers and products, opening costs $f_i$ and $g_j$, and unit shipping costs $c_{ijl}$ from factory $i$ to depot $j$ and $d_{jkl}$ from depot $j$ to customer $k$.
+Factory $i$ and depot $j$ have capacities $b_{il}$ and $p_{jl}$ for product $l$, and customer $k$ has demand $q_{kl}$.
+Both stages are complete, so every factory may ship to every depot and every depot to every customer, and the capacities are given per product, as in \citet{MauriEtAl2021}, so that they never couple two products and the products interact only through the shared opening decisions.
+A design is a pair $(y,z)\in\{0,1\}^I\times\{0,1\}^J$ of opening indicators, and a routing for it is a pair of nonnegative real flows $(x,w)$ on the two stages satisfying
+\begin{align}
+&\textstyle\sum_{j\in J}w_{jkl}\ge q_{kl} &&\forall k\in K,\ l\in L, \tag{C1}\label{eq:C1}\\
+&\textstyle\sum_{i\in I}x_{ijl}\ge\sum_{k\in K}w_{jkl} &&\forall j\in J,\ l\in L, \tag{C2}\label{eq:C2}\\
+&\textstyle\sum_{j\in J}x_{ijl}\le b_{il}\,y_i &&\forall i\in I,\ l\in L, \tag{C3}\label{eq:C3}\\
+&\textstyle\sum_{k\in K}w_{jkl}\le p_{jl}\,z_j &&\forall j\in J,\ l\in L, \tag{C4}\label{eq:C4}
+\end{align}
+at cost $\sum_{i\in I} f_iy_i+\sum_{j\in J} g_jz_j+\sum_{i,j,l}c_{ijl}x_{ijl}+\sum_{j,k,l}d_{jkl}w_{jkl}$.
+We write $D_l=\sum_{k\in K}q_{kl}$ for the total demand of product $l$, $\nu=|I|+|J|$ for the number of candidate facilities, and $\idf{rt}(y,z)$ for the least routing cost $\sum_{i,j,l}c_{ijl}x_{ijl}+\sum_{j,k,l}d_{jkl}w_{jkl}$ of the design, with $\idf{rt}(y,z)=+\infty$ when no routing exists.
+The optimum is $\OPT=\min_{(y,z)}\bigl(\sum_{i\in I}f_iy_i+\sum_{j\in J}g_jz_j+\idf{rt}(y,z)\bigr)$, and all complexity statements concern its decision version.
+
+\begin{definition}[$\mathrm{MP\text{-}TSCFLP}(B)$]\label{def:inst}
+\textbf{Input.} Finite sets $I,J,K,L$, nonnegative integers $f_i,g_j,c_{ijl},d_{jkl},b_{il},p_{jl},q_{kl}$ for all indices, and a budget $B\in\mathbb N$.\\
+\textbf{Question.} Is $\OPT\le B$?
+\end{definition}
+
+Constraint \eqref{eq:C1} is an inequality, so a routing may deliver more than a demand, a freedom that the trimmed routings below remove and that the proof of Proposition~\ref{prop:coreequiv}(b) uses. Bounding the depot inflow instead of the outflow in \eqref{eq:C4} gives the same optimum, because a trimmed routing makes the two equal. Once the open facilities are fixed only transport remains, and because capacities and costs never couple two products it splits into one flow problem per product on a layered network.
+For a design $(y,z)$ and a product $l$ the network $\Net{l}(y,z)$ has a source and a sink, a node for every open factory and every customer, and two nodes $j^{\mathrm{in}}$ and $j^{\mathrm{out}}$ for every open depot $j$.
+Its arcs are $\mathsf{src}\to i$ of capacity $b_{il}$, $i\to j^{\mathrm{in}}$ of unit cost $c_{ijl}$, $j^{\mathrm{in}}\to j^{\mathrm{out}}$ of capacity $p_{jl}$, $j^{\mathrm{out}}\to k$ of unit cost $d_{jkl}$ and $k\to\mathsf{snk}$ of capacity $q_{kl}$, where an arc without a stated capacity has infinite capacity and one without a stated cost has cost zero.
+A routing is trimmed if \eqref{eq:C1} and \eqref{eq:C2} hold with equality, so that every customer receives exactly its demand and every depot ships out exactly what it receives, and several later proofs work with trimmed routings.
+
+\begin{proposition}[routing oracle]\label{prop:oracle}
+For a fixed design $(y,z)$ the least routing cost separates over products, and for each product $l$ it equals the cost $\idf{rt}_l(y,z)$ of a minimum-cost flow of value $D_l$ in $\Net{l}(y,z)$, with $\idf{rt}_l(y,z)=+\infty$ if there is none.
+A finite $\idf{rt}_l(y,z)$ is attained by an integral flow and is a nonnegative integer.
+Hence $\idf{rt}(y,z)=\sum_{l\in L}\idf{rt}_l(y,z)$ is computable by $|L|$ minimum-cost flow computations, in strongly polynomial time by the algorithm of \citet{Orlin1993}.
+\end{proposition}
+\begin{proof}
+Each of \eqref{eq:C1}--\eqref{eq:C4} and each cost term involves a single product, so the minimum separates. Lowering the flows into over-served customers and then into over-supplied depots makes \eqref{eq:C1} and \eqref{eq:C2} equalities without raising the cost, and reading $x_{ijl}$ and $w_{jkl}$ as flows on the arcs $i\to j^{\mathrm{in}}$ and $j^{\mathrm{out}}\to k$ turns such trimmed routings into flows of value $D_l$ of equal cost.
+Conversely such a flow saturates the arcs into the sink, whose capacities sum to $D_l$, so conservation gives a routing. The flows of value $D_l$ in the acyclic network $\Net{l}(y,z)$ form a bounded polytope with a totally unimodular node--arc incidence matrix and integral capacities, which has an integral optimal vertex when it is nonempty \citep{Schrijver1986}.
+\end{proof}
+
+Feasibility needs no flow, because with complete stages only the totals matter.
+
+\begin{proposition}[feasibility]\label{prop:feas}
+A design $(y,z)$ admits a routing if and only if, for every product $l$,
+\begin{align}
+&\textstyle\sum_{i\in I}b_{il}\,y_i\ge D_l, \tag{F1}\label{eq:F1}\\
+&\textstyle\sum_{j\in J}p_{jl}\,z_j\ge D_l, \tag{F2}\label{eq:F2}
+\end{align}
+and this test takes $O((\nu+|K|)|L|)$ time.
+\end{proposition}
+\begin{proof}
+Summing \eqref{eq:C1} with \eqref{eq:C4} and \eqref{eq:C2} with \eqref{eq:C3} gives necessity. Conversely, choose factory loads of at most $b_{il}y_i$ and depot loads of at most $p_{jl}z_j$ that each sum to $D_l$, and join the factory loads to the depot loads and these to the demands by the northwest-corner rule, which complete stages allow and which ships greedily along two lists in a fixed order. Proposition~\ref{prop:oracle} then turns the result into a routing. The test adds $O((\nu+|K|)|L|)$ numbers.
+\end{proof}
+
+\subsection{Encodings, parameters and preprocessing}\label{sec:model-param}
+
+All numbers of an instance are nonnegative integers, written in binary unless the text says \emph{unary}, in which case every number, the budget included, is written in unary.
+The input length $N$ is then the number of bits, respectively of symbols, so that under unary encoding $N$ is at least every number, in particular $D_l$ and $B$, and in both cases $N\ge|I|+|J|+|K|+|L|$.
+A problem is strongly \NP-hard if it is \NP-hard under unary encoding \citep{GareyJohnson1979}.
+Running times refer to a random-access machine that adds, multiplies, divides and compares integers at unit cost. Every algorithm below applies them only to integers of bit length polynomial in $N$, so a bound with a factor $N^{O(1)}$ also holds in the bit model, and one without it counts operations.
+
+A parameter set $\parset$ is a set of quantities of the instance, such as the sizes $|I|,|J|,|K|,|L|$ or the counts of Definition~\ref{def:counts} below, and the problem parameterized by $\parset$ has as parameter the sum $\mathsf{par}_{\parset}(x)$ of the quantities in $\parset$ on the instance $x$.
+A slice is the restriction of the problem to the instances that satisfy stated equalities on index-set sizes or on numbers, such as $|I|=1$ or $f\equiv0$. Following \citet{Cygan2015} and \citet{DowneyFellows2013}, a parameterized problem is in \FPT\ if it is solvable in time $\mathsf T(\mathsf{par})\cdot N^{O(1)}$ for a computable function $\mathsf T$ of the parameter $\mathsf{par}$, and in \XP\ if it is solvable in time $\mathsf T(\mathsf{par})\cdot N^{\mathsf T(\mathsf{par})}$ for such a function.
+It is para-\NP-hard if it is \NP-hard on the instances whose parameter is at most some fixed constant, for instance on a slice that bounds every quantity of $\parset$, and then it is not in \XP\ unless $\Pclass=\NP$. For a problem in \NP, such as ours, this agrees with para-\NP-hardness under parameterized reductions by the characterization of \citet{FlumGrohe2006} through bounded parameter values. A parameterized reduction maps instances to equivalent instances in time $\mathsf T(\mathsf{par})\cdot N^{O(1)}$ and bounds the new parameter by $\mathsf T(\mathsf{par})$ \citep{Cygan2015}, and all reductions of this paper run in polynomial time. A problem is \W{t}-hard if every problem of the class \W{t} of \citet[Ch.~13]{Cygan2015} reduces to it, and then it is not in \FPT\ unless $\FPT=\W{t}$.
+
+Sections~\ref{sec:core} and~\ref{sec:two} use single-product instances with absent arcs and measure cost data by the following counts.
+
+\begin{definition}[absent arcs and cost counts]\label{def:counts}
+A single-product instance with absent arcs is an instance of Definition~\ref{def:inst} with $|L|=1$, whose product index is dropped, in which some unit costs equal $\infty$, and $\Net{1}(y,z)$ omits the arcs of cost $\infty$.
+For such an instance or an instance of Definition~\ref{def:inst}, $\sigma$ is the number of distinct finite values among all unit costs $c_{ijl}$ and $d_{jkl}$, where zero counts like any other value, and $\sigma_1$ and $\sigma_2$ count those among the $c_{ijl}$ and among the $d_{jkl}$.
+The cost profile of a factory $i$ is its row $(c_{ijl})_{j\in J,l\in L}$ and that of a customer $k$ is its column $(d_{jkl})_{j\in J,l\in L}$, both over the finite values and $\infty$. We write $r_I$ for the number of distinct profiles among all factories, those of capacity zero included, and $r_K$ for the number of distinct profiles among the customers with a nonzero demand vector.
+\end{definition}
+
+Profiles are few, for instance, when every unit cost depends only on the depot and on the zone of the factory or of the customer, a structure motivated by the model rather than by data. Deleting factories of capacity zero in every product can only lower $r_I$, so every bound below in $r_I$ holds for this smaller count, and the counts are parameters by the number of numbers in the sense of \citet{FellowsGaspersRosamond2012}, restricted to the costs.
+Two facts shrink an instance without changing any design, and they and Proposition~\ref{prop:oracle} remain valid with absent arcs with the same proofs, whereas Proposition~\ref{prop:feas} assumes finite costs, as Definition~\ref{def:inst} does.
+
+\begin{lemma}[preprocessing]\label{lem:capagg}
+The following changes preserve the feasible designs and the routing cost $\idf{rt}$ of every design, hence $\OPT$ and the decision version.
+(a) Replacing $b_{il}$ by $\min(b_{il},D_l)$ and $p_{jl}$ by $\min(p_{jl},D_l)$.
+(b) Merging customers with identical columns into one customer whose demand is the sum of their demands.
+(c) Deleting customers with $q_{k\cdot}=0$, which after (b) gives $|K|\le r_K$.
+\end{lemma}
+\begin{proof}
+For (a), Proposition~\ref{prop:oracle} gives an optimal trimmed routing that sends exactly $D_l$ units of product $l$ across each stage, so no facility carries more than $D_l$. The tests \eqref{eq:F1} and \eqref{eq:F2} are unchanged as well, because a sum of capacities reaches $D_l$ if and only if the sum of the capped capacities does.
+For (b), adding the two rows of $w$ maps routings to routings of the merged instance at equal cost because the columns agree, and the northwest-corner rule splits the row of the merged customer in a trimmed routing back at equal cost.
+For (c), a customer without demand receives nothing in a trimmed routing.
+\end{proof}
+
+Several hardness results bound one count through another, for instance $r_K$ through $|K|$, so Section~\ref{sec:two} compares parameter sets by the following preorder, which extends inclusion by such inequalities.
+
+\begin{definition}[dominance]\label{def:dominance}
+Let $\idf{Pre}$ map a single-product instance to the result of the three changes of Lemma~\ref{lem:capagg}. A parameter set $\parset$ is dominated by a parameter set $\parset'$, written $\parset\preceq\parset'$, if some computable nondecreasing function $\mathsf T$ satisfies $\mathsf{par}_{\parset}(\idf{Pre}(x))\le\mathsf T(\mathsf{par}_{\parset'}(x))$ for every single-product instance $x$.
+\end{definition}
+
+\begin{lemma}[properties of dominance]\label{lem:dominance}
+For single-product \mptB\ under a fixed encoding the following hold.
+(a) Inclusion $\parset\subseteq\parset'$ implies $\parset\preceq\parset'$, and $\preceq$ is a preorder.
+(b) If the problem is in \FPT, or in \XP, parameterized by $\parset$ and $\parset\preceq\parset'$, then it is in \FPT, or in \XP, parameterized by $\parset'$.
+(c) If the problem is \W{t}-hard, or para-\NP-hard, parameterized by $\parset'$ and $\parset\preceq\parset'$, then it is \W{t}-hard, or para-\NP-hard, parameterized by $\parset$.
+(d) The following relations hold: $\{r_I\}\preceq\{|I|\}$, $\{r_K\}\preceq\{|K|\}$, $\{|K|\}\preceq\{r_K\}$, $\{r_I\}\preceq\{|J|,\sigma_1\}$, $\{r_K\}\preceq\{|J|,\sigma_2\}$, $\{\sigma\}\preceq\{\sigma_1,\sigma_2\}$, $\{\sigma_1\}\preceq\{\sigma\}$, $\{\sigma_2\}\preceq\{\sigma\}$, $\{\sigma_1\}\preceq\{|J|,r_I\}$ and $\{\sigma_2\}\preceq\{|J|,r_K\}$.
+(e) If $\parset_1\preceq\parset'_1$ and $\parset_2\preceq\parset'_2$, then $\parset_1\cup\parset_2\preceq\parset'_1\cup\parset'_2$.
+\end{lemma}
+\begin{proof}
+(a) The map $\idf{Pre}$ runs in polynomial time, preserves the answer, is idempotent and changes none of $|I|$, $|J|$, $r_I$ and $r_K$, while it can only lower $|K|$, $\sigma$ and $\sigma_2$. It is idempotent because its changes keep the total demand, and hence the caps of Lemma~\ref{lem:capagg}(a), and leave customers with distinct columns and nonzero demand. This gives $\parset\preceq\parset'$ for $\parset\subseteq\parset'$, and composing the functions of two relations gives transitivity.
+(b) Run the algorithm for $\parset$ on $\idf{Pre}(x)$, whose size is polynomial in $N$, and take its computable function nondecreasing, so that its running time is at most that function of $\mathsf T(\mathsf{par}_{\parset'}(x))$ times a polynomial in $N$, or $N$ raised to such a function.
+(c) The map $x\mapsto\idf{Pre}(x)$ is a parameterized reduction from the problem parameterized by $\parset'$ to the problem parameterized by $\parset$, and it maps the instances with $\mathsf{par}_{\parset'}(x)\le c$ to instances with $\mathsf{par}_{\parset}\le\mathsf T(c)$.
+(d) Profiles are counted over the factories and customers, so $r_I\le|I|$ and $r_K\le|K|$, and after $\idf{Pre}$ the customers are the classes of nonzero demand with equal columns, whose number is $r_K$. A row has $|J|$ entries from $\sigma_1$ finite values and $\infty$, so $r_I\le(\sigma_1+1)^{|J|}$, likewise $r_K\le(\sigma_2+1)^{|J|}$, and $\sigma\le\sigma_1+\sigma_2$, $\sigma_1\le\sigma$ and $\sigma_2\le\sigma$.
+Every value among the $c_{ij}$ occurs in one of the $r_I$ distinct rows, so $\sigma_1\le r_I|J|$, and after $\idf{Pre}$ every value among the $d_{jk}$ occurs in one of the $r_K$ remaining columns, so $\sigma_2(\idf{Pre}(x))\le r_K|J|$.
+(e) With nondecreasing functions $\mathsf T_1$ and $\mathsf T_2$ for the two relations, $\mathsf{par}_{\parset_1\cup\parset_2}(\idf{Pre}(x))\le\mathsf{par}_{\parset_1}(\idf{Pre}(x))+\mathsf{par}_{\parset_2}(\idf{Pre}(x))\le(\mathsf T_1+\mathsf T_2)(\mathsf{par}_{\parset'_1\cup\parset'_2}(x))$, because all quantities are nonnegative.
+\end{proof}
+
+
+
+\subsection{Baseline results}\label{sec:baseline}
+
+Several slices of the model are classical problems, and this subsection collects what enumeration and known reductions give for any number of products, each with a short proof that names the source, together with one dynamic program of ours.
+
+\begin{remark}\label{prop:fptsize}
+Enumerating the $2^{\nu}$ designs, discarding those that violate \eqref{eq:F1} or \eqref{eq:F2} and pricing the rest by Proposition~\ref{prop:oracle} solves $\mathrm{MP\text{-}TSCFLP}(B)$ and its optimization version in time $2^{|I|+|J|}\cdot N^{O(1)}$ under any encoding. The problem is therefore \FPT, for the computable function $2^{|I|+|J|}$, for every parameter set containing $|I|$ and $|J|$.
+\end{remark}
+
+The first transfers read the Set Cover encoding of \citet{Hochbaum1982} for non-metric uncapacitated location on two slices of the model, the second of which has a single customer.
+
+\begin{proposition}\label{prop:covering}
+$\mathrm{MP\text{-}TSCFLP}(B)$ is strongly \NP-hard on the slice with $|I|=|L|=1$, $f\equiv0$, $g\equiv1$, $c\equiv0$, $d\in\{0,1\}$ and all numbers at most $|K|(|J|+1)$.
+\end{proposition}
+\begin{proof}
+From Set Cover \citep{Karp1972} with universe $U\ne\emptyset$, sets $S_1,\dots,S_m$ and target $1\le t\le m$ put $B=t$. One factory with $f=0$ and $b=|U|(m+1)$ supplies a depot $j_S$ with $g=1$ and $p=|U|(m+1)$ per set, and each element is a customer with $q_u=m+1$, $c\equiv0$ and $d_{j_Su}=0$ exactly when $u\in S$.
+A design with open depots $Z$ costs at least $|Z|$ plus $m+1$ per uncovered element, and exactly $|Z|$ if $Z$ is a cover. Since $m+1>t=B$, a design of cost at most $B$ is a cover of size at most $t$ and conversely, and the numbers are at most $|U|(m+1)$, so the polynomial-time map preserves strong hardness.
+\end{proof}
+
+\begin{proposition}\label{thm:numeric}
+The decision problem \mptB\ is strongly \NP-hard on instances with $|K|=|L|=1$, $f\equiv0$, $g\equiv1$, $c_{ij}\in\{0,1\}$, $d\equiv0$, $b_i=|J|+1$ for every factory and $p_j=q_1=|I|\,(|J|+1)$ for every depot, where every number is at most $|I|\,(|J|+1)$.
+Hence the problem has no pseudo-polynomial algorithm on these instances unless $\Pclass=\NP$.
+\end{proposition}
+\begin{proof}
+From Set Cover as above put $I=U$, $J=\{1,\dots,m\}$, $q_1=|U|(m+1)$, $c_{ij}=0$ exactly when $i\in S_j$ and $B=t$. The factory capacities sum to $q_1$, so every factory ships exactly $m+1$, and a design with a nonempty set $Z$ of open depots costs $|Z|$ plus $m+1$ for every factory without a zero-cost arc into $Z$, which is at most $t$ exactly when $Z$ is a cover of size at most $t$. The last claim is the standard consequence of strong hardness \citep{GareyJohnson1979}.
+\end{proof}
+
+Capacities matter in the next two slices, with $D=D_1$, $b_{\max}=\max_ib_i$ and $p_{\max}=\max_jp_j$, and they are the reason why the two-stage algorithms for one product below assume unary data.
+
+\begin{proposition}\label{prop:weak}
+$\mathrm{MP\text{-}TSCFLP}(B)$ is \NP-hard under binary encoding with $|J|=|K|=|L|=1$, $g_1=0$, zero transport costs and $f_i=b_i$, and with $|I|=|K|=|L|=1$, $f_1=0$, zero transport costs and $g_j=p_j$. Both slices, in which $f_i=b_i$, respectively $g_j=p_j$, are solvable in time $O(|I|(D+b_{\max}))$, respectively $O(|J|(D+p_{\max}))$. These slices are therefore polynomial under unary encoding and not strongly \NP-hard unless $\Pclass=\NP$.
+\end{proposition}
+\begin{proof}
+Partition \citep{Karp1972} asks whether integers $\xi_1,\dots,\xi_{n_0}$ split into two parts of equal sum. Map an odd sum to a fixed no-instance and the sum $0$ to a fixed yes-instance, and for an even sum $2\xi_0>0$ take factories with $f_i=b_i=\xi_i$, a depot with $g_1=0$ and $p_1=\xi_0$, a customer with $q=\xi_0$ and $B=\xi_0$, so that by Proposition~\ref{prop:feas} the open factories must have total capacity exactly $\xi_0$. The algorithm is a subset-sum table over capacities up to $D+b_{\max}$, run after the test $p_1\ge D$, and the depot slice is symmetric.
+\end{proof}
+
+Unary algorithms can tabulate depot inflows or residual capacities and demands.
+
+\begin{proposition}\label{prop:xpunary}
+Under unary encoding, with $D_{\max}=\max_lD_l\le N$, $\mathrm{MP\text{-}TSCFLP}(B)$ is solvable in time $2^{|J|}(D_{\max}+1)^{2|J||L|}N^{O(1)}$ and in time $2^{|I|}(D_{\max}+1)^{2(|I|+|K|)|L|}N^{O(1)}$, hence it is in \XP\ for $\{|J|,|L|\}$ and $\{|J|,|K|,|L|\}$ by the first bound and for $\{|I|,|K|,|L|\}$ by the second.
+\end{proposition}
+\begin{proof}
+Guess the set $Z$ of open depots. By Proposition~\ref{prop:oracle} some optimal trimmed routing is integral, its depot inflows $\pi=(\pi_{jl})$ vanish off $Z$ and satisfy $\pi_{jl}\le p_{jl}$ and $\sum_j\pi_{jl}=D_l$, and its second stage costs the value $\idf{tr}(\pi)$ of a transportation problem, tabulated by $|L|$ flow computations per vector. Processing the factories in order, the program keeps for every prefix length $\lambda$ and vector $\pi$ the least first-stage cost
+\[
+\mathsf F_\lambda(\pi)=\min\Bigl\{\textstyle\sum_{i\le \lambda}\bigl(f_i[x_i\ne0]+\sum_{j,l}c_{ijl}x_{ijl}\bigr):x\in\mathbb N^{\lambda\times|J|\times|L|},\ \sum_jx_{ijl}\le b_{il},\ \sum_{i\le \lambda}x_{ijl}=\pi_{jl}\Bigr\},
+\]
+obtained from $\mathsf F_{\lambda-1}$ by choosing the shipments of factory $\lambda$ at $(D_{\max}+1)^{2|J||L|}$ operations per step, and the answer for $Z$ is $\sum_{j\in Z}g_j+\min_\pi(\mathsf F_{|I|}(\pi)+\idf{tr}(\pi))$.
+For the second bound cap the capacities by Lemma~\ref{lem:capagg}(a), guess the set $Y$ of open factories and process the depots in order, with states that record the residual supply $\bar b_{il}\le b_{il}$ of every $i\in Y$ and the residual demand $\bar q_{kl}\le q_{kl}$ of every customer, at most $(D_{\max}+1)^{(|I|+|K|)|L|}$ of them.
+A step at depot $j$ lowers the residuals by shipments $x_{ijl}$ into $j$ and $w_{jkl}$ out of $j$ with $\sum_ix_{ijl}=\sum_kw_{jkl}\le p_{jl}$ for every $l$, at cost $\sum_{i,l}c_{ijl}x_{ijl}+\sum_{k,l}d_{jkl}w_{jkl}$ plus $g_j$ if any amount is positive, and enumerating pairs of states takes $(D_{\max}+1)^{2(|I|+|K|)|L|}$ operations per depot.
+The value for $Y$ is $\sum_{i\in Y}f_i$ plus the least cost of a path from the initial state $(b,q)$ to a state without residual demand. The integral trimmed routing of an optimal design (Proposition~\ref{prop:oracle}), read through the depots in order, is such a path whose cost is at most that of the design, because a depot is charged only when it carries flow.
+Conversely every path is an integral routing, at its cost, of the design that opens $Y$ and the depots with positive shipments, so charging the factories of $Y$ whether or not they ship loses nothing.
+\end{proof}
+
+\subsection{The core problem and reductions between slices}\label{sec:core-def}
+
+\input{tables/j_notation}
+Table~\ref{tab:notation} lists the symbols that recur across sections. The single-product slices with few depots contain the following problem without a second stage, which by Sections~\ref{sec:core} and~\ref{sec:two} carries most of their difficulty.
+
+\begin{definition}[Core problem]\label{def:core}
+An instance of \CORE{\delta} consists of facilities $i\in[n]$ with opening costs $f_i$ and capacities $b_i$, clients $h\in[\delta]$ with demands $\eta_h$, unit costs $c_{ih}\in\mathbb N\cup\{\infty\}$ in which $c_{ih}=\infty$ means that the arc $(i,h)$ is absent, and a budget $B$. All numbers other than $\infty$ are nonnegative integers, written in unary unless a statement says that they are written in binary. Putting $\bar\eta=\sum_h\eta_h$ and $\access_i=\{h:c_{ih}<\infty\}$, the question is whether there are $Y\subseteq[n]$ and $x\ge 0$ with $x_{ih}=0$ unless $i\in Y$ and $h\in\access_i$, with $\sum_i x_{ih}=\eta_h$ for every $h$ and $\sum_h x_{ih}\le b_i$ for $i\in Y$, and with $\sum_{i\in Y}f_i+\sum_{i,h}c_{ih}x_{ih}\le B$. The parameter is $\delta$.
+\end{definition}
+
+We write $\OPT$ also for the least value of $\sum_{i\in Y}f_i+\sum_{i,h}c_{ih}x_{ih}$ over the pairs $(Y,x)$ that satisfy these constraints, with $\OPT=+\infty$ if there is none, so that the question is whether $\OPT\le B$, and \CORE{\delta} embeds in the two-stage problem in two ways.
+
+\begin{proposition}\label{prop:embed}
+There are polynomial-time reductions from \CORE{\delta} to single-product \mptB{} that map the parameter $\delta$ to $|J|$ with $|K|=1$, and to $|I|$ with $|K|=1$. Consequently \W{1}-hardness of \CORE{\delta} implies \W{1}-hardness of the single-product problem with unary data in each of the parameters $|J|$, $|J|+|K|$ and $|I|+|K|$ and, conversely, fixed-parameter tractability of the single-product problem in any of these parameters implies it for \CORE{\delta}.
+\end{proposition}
+\begin{proof}
+If $\bar\eta=0$ we output a fixed yes-instance. In the first reduction the facilities become factories with the same data, each client $h$ a depot with $g_h=0$ and $p_h=\eta_h$, and one customer of demand $\bar\eta$ is reached from every depot at cost $0$, so the depot capacities force exactly $\eta_h$ through depot $h$ and the first stage is a core flow of equal cost.
+In the second each client $h$ becomes a factory with $f_h=0$ and $b_h=\eta_h$ and each facility $i$ a depot with $g_i=f_i$, $p_i=b_i$ and costs $c_{hi}=c_{ih}$, with the same customer, so every factory ships exactly $\eta_h$.
+Replace every $\infty$ by $\hat c=1+\max(B,c_{\max})$, with $c_{\max}$ the largest finite unit cost. This keeps the answer, because by Proposition~\ref{prop:oracle} a routing of cost at most $B$ can be taken integral and avoids arcs of cost $\hat c$, and it gives complete stages with the same numbers of cost profiles. It raises $\sigma$ by at most two, the added values being $\hat c$ and the cost $0$ of the arcs into the customer.
+\end{proof}
+
+Both reductions produce a single customer, so on their images $|J|+|K|$ and $|I|+|K|$ equal $\delta+1$. The first reduction, whose cost $\hat c\le N+1$ keeps the data unary, followed by the first bound of Proposition~\ref{prop:xpunary} with $|L|=1$ and $|J|=\delta$ gives an upper bound, which Section~\ref{sec:core} complements by hardness.
+
+\begin{corollary}\label{prop:corexp}
+\CORE{\delta} with unary data can be solved in time $N^{O(\delta)}$.
+\end{corollary}
+
+The two-stage slices with a single factory or a single customer are tied to \CORE{\delta} more closely. With one factory the two stages merge into one with unit costs $c_{1j}+d_{jk}$, and with one customer the factories become clients once their open set is guessed, while a slack facility absorbs the capacity that the demand leaves unused.
+
+\begin{proposition}\label{prop:coreequiv}
+Let single-product \mptB{} have unary data, with absent arcs allowed as in Definition~\ref{def:counts}.
+(a) Its slice with $|I|=1$ and \CORE{\delta} reduce to each other by polynomial-time maps that send $|K|$ to $\delta$ and $\delta$ to $|K|$.
+(b) Its slice with $|K|=1$ is decided in time $2^{|I|}N^{O(1)}$ with at most $2^{|I|}$ calls to an algorithm for \CORE{\delta} with $\delta\le|I|$ on instances of size polynomial in $N$, and \CORE{\delta} reduces to this slice with $|I|=\delta$ by Proposition~\ref{prop:embed}.
+Consequently, as statements on membership in \FPT, \CORE{\delta} is \FPT{} in $\delta$ if and only if the slice $|I|=1$ is \FPT{} in $|K|$, and if and only if the slice $|K|=1$ is \FPT{} in $|I|$.
+\end{proposition}
+\begin{proof}
+(a) Let $|I|=1$. If $D=0$ the answer is yes, if $b_1<D$ it is no, and if $f_1>B$ it is no because positive demand forces the factory open. Otherwise take the depots as facilities with opening costs $g_j$ and capacities $p_j$, the customers as clients with $\eta_k=q_k$, unit costs $c_{1j}+d_{jk}$, which are $\infty$ if either term is, and the budget $B-f_1$.
+A trimmed routing sends $D\le b_1$ units from the factory, so routings for an open set of depots correspond to core flows at equal cost. Conversely a core instance becomes one factory with $f_1=0$, $b_1=\bar\eta$ and zero costs to every depot, one depot per facility with $g_i=f_i$ and $p_i=b_i$, and one customer per client with $q_h=\eta_h$ and $d_{ih}=c_{ih}$.
+
+(b) Let $|K|=1$ and $q=q_1>0$, since $q=0$ gives a yes-instance, and put $b'_i=\min(b_i,q)$ and $f(Y)=\sum_{i\in Y}f_i$. For every $Y\subseteq I$ with $f(Y)\le B$ and $\sum_{i\in Y}b'_i\ge q$ the algorithm calls a core instance with budget $B_Y=B-f(Y)$ and a client $i$ of demand $b'_i$ for each $i\in Y$.
+Its facilities are one per depot $j$, with opening cost $g_j$, capacity $p_j$ and unit cost $c_{ij}+d_{j1}$ to client $i$, which is $\infty$ if either arc is absent, and a slack facility with opening cost $0$, capacity $\sum_{i\in Y}b'_i-q$ and unit cost $0$ to every client. The answer is yes if some call says yes.
+If a design of cost at most $B$ opens the factories $Y$, an integral trimmed routing ships $q$ units in total and at most $b'_i$ from each $i\in Y$, and letting depot $j$ ship $x_{ij}$ to client $i$ while the slack facility fills the rest gives a core solution of cost at most $B_Y$.
+Conversely, let a core solution for $Y$, possibly fractional, ship $x_{ij}$ from the facility of depot $j$ to client $i$. The slack facility ships at most $\sum_{i\in Y}b'_i-q$ of the $\sum_{i\in Y}b'_i$ units that the clients receive, so $\sum_{i,j}x_{ij}\ge q$.
+Opening $Y$ and the depots whose facilities are open and routing $x_{ij}$ units from factory $i$ through depot $j$ to the customer respects $b_i\ge b'_i$ and $p_j$ and meets the demand because \eqref{eq:C1} is an inequality, at cost at most $f(Y)+B_Y=B$ because the slack facility costs nothing. The core instances have size polynomial in $N$, and the equivalences follow by composing the maps.
+\end{proof}
+
+Part (b) is a Turing reduction with $2^{|I|}$ oracle calls and transfers only membership in \FPT\ to the slice $|K|=1$, which hardness reaches through Proposition~\ref{prop:embed}. The core instances of (a) have at most $\sigma^2$ distinct finite unit costs and those of (b) at most $\sigma^2+1$, a count that Section~\ref{sec:two} combines with the algorithm of Section~\ref{sec:core} for few cost rows.
+Absent arcs do not change any of these questions, because the replacement of $\infty$ by $\hat c$ in the proof of Proposition~\ref{prop:embed} gives an equivalent instance with complete stages, the same $\delta$ and the same number of rows, and complete stages lose nothing against metric costs by the next lemma.
+
+\begin{lemma}[metric shift]\label{lem:shift}
+Let an instance of Definition~\ref{def:inst} have largest unit cost $c_{\max}$ and put $M=\max(1,c_{\max})$. Adding $M$ to every unit cost raises $\idf{rt}(y,z)$ by exactly $2M\sum_{l\in L}D_l$ for every design $(y,z)$, so the answer is kept when $B$ rises by this amount. It keeps the encoding length polynomial in $N$ under both encodings and changes no size, capacity, demand, opening cost or count of distinct values, rows or columns. The new unit costs lie in $[M,2M]$ and are, for every product, the shortest-path distances of the graph on $I\cup J\cup K$ whose edges are the arcs with these lengths. The same holds for \CORE{\delta} with all arcs present, with $M\bar\eta$ in place of $2M\sum_lD_l$.
+\end{lemma}
+\begin{proof}
+Costs do not enter \eqref{eq:C1}--\eqref{eq:C4}, so routings are unchanged, and by \eqref{eq:C1} and \eqref{eq:C2} every routing ships at least $D_l$ units of product $l$ across each stage, with equality for an optimal trimmed routing (Proposition~\ref{prop:oracle}), and exactly $\bar\eta$ in \CORE{\delta} by Definition~\ref{def:core}.
+The injective map $v\mapsto v+M$ keeps every count, and any other path between the ends of an arc has at least three edges in the bipartite graph and length at least $3M>2M$.
+\end{proof}
+
+Every hardness result of this paper therefore holds for metric costs through its version with all arcs present, and Corollary~\ref{cor:single} holds verbatim for metric costs. The hardness theorems and Propositions~\ref{prop:covering} to~\ref{prop:weak} state that version, and the completion in the proof of Theorem~\ref{thm:corehard} gives it for Corollary~\ref{cor:twocap} and for the last claim of Corollary~\ref{prop:mirror}. Apart from the stated unit-cost values and budgets, which the shift moves, it loses only the bound of two arcs per facility in Theorem~\ref{thm:corehard} and Corollary~\ref{cor:twocap}, $\sigma_1=1$ in Theorem~\ref{thm:jri} and $\sigma=1$ in Corollary~\ref{prop:mirror}.

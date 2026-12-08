@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the accompanying paper as given under preferred-citation."
+title: "Code and data for: Few Depots Are Not Enough: The Parameterized Complexity of Two-Stage Capacitated Facility Location"
+type: software
+authors:
+  - family-names: Schneider
+    given-names: Rafael
+    email: rschneider@cos.ufrj.br
+    affiliation: Federal University of Rio de Janeiro
+  - family-names: González
+    given-names: Pedro Henrique
+    email: pegonzalez@cos.ufrj.br
+    affiliation: Federal University of Rio de Janeiro
+license: MIT
+repository-code: "https://github.com/pehgonzalez/mp-tscflp-parameterized"
+keywords:
+  - facility location
+  - parameterized complexity
+  - fixed-parameter tractability
+  - dynamic programming
+preferred-citation:
+  type: article
+  status: submitted
+  title: "Few Depots Are Not Enough: The Parameterized Complexity of Two-Stage Capacitated Facility Location"
+  authors:
+    - family-names: Schneider
+      given-names: Rafael
+      email: rschneider@cos.ufrj.br
+      affiliation: Federal University of Rio de Janeiro
+    - family-names: González
+      given-names: Pedro Henrique
+      email: pegonzalez@cos.ufrj.br
+      affiliation: Federal University of Rio de Janeiro
+  year: 2026

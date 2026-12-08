@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1cm,y=0.9cm,
+  one/.style={draw,rectangle,minimum size=6.5mm,inner sep=1pt,font=\scriptsize},
+  two/.style={draw,circle,minimum size=7.5mm,inner sep=0pt,font=\scriptsize},
+  ed/.style={thick},
+  lv/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  % class cycle of class 1 (other classes 2 and 3 in this cyclic order)
+  \node[one] (a12) at (0,2.4) {$\mathsf v^1_{1,2}$};
+  \node[two] (b12) at (2.6,2.4) {$\mathsf v^2_{1,2}$};
+  \node[one] (a13) at (2.6,0) {$\mathsf v^1_{1,3}$};
+  \node[two] (b13) at (0,0) {$\mathsf v^2_{1,3}$};
+  \draw[ed] (a12) -- node[lv]{$1$} (b12);
+  \draw[ed] (b12) -- node[lv]{$0$} (a13);
+  \draw[ed] (a13) -- node[lv]{$1$} (b13);
+  \draw[ed] (b13) -- node[lv]{$0$} (a12);
+  % pair gadget of the classes 1 < 2
+  \node[two] (c12) at (5.4,3.4) {$\mathsf v^3_{12}$};
+  \node[one] (d12) at (5.4,1.2) {$\mathsf v^4_{12}$};
+  \node[one] (a21) at (8.2,3.4) {$\mathsf v^1_{2,1}$};
+  \node[two] (b21) at (8.2,1.2) {$\mathsf v^2_{2,1}$};
+  \draw[ed] (a12) to[bend left=12] node[lv]{$2$} (c12);
+  \draw[ed] (d12) -- node[lv]{$2$} (b12);
+  \draw[ed] (d12) -- node[lv]{$4$} (c12);
+  \draw[ed] (a21) -- node[lv]{$3$} (c12);
+  \draw[ed] (d12) -- node[lv]{$3$} (b21);
+  \draw[ed] (a21) -- node[lv]{$1$} (b21);
+  % edges that leave the drawn part: the rest of the cycle of class 2 and the gadget of the classes 1 < 3
+  \draw[ed,dashed] (a21) -- ++(1.2,0);
+  \draw[ed,dashed] (b21) -- ++(1.2,0);
+  \draw[ed,dashed] (a13) -- ++(1.2,-0.6);
+  \draw[ed,dashed] (b13) -- ++(-1.2,-0.6);
+\end{tikzpicture}

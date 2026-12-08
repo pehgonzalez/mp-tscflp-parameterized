@@ -1,0 +1,348 @@
+\section{The core problem}\label{sec:core}
+
+Corollary~\ref{prop:corexp} solves \CORE{\delta} in time $N^{O(\delta)}$, and Proposition~\ref{prop:embed} carries every hardness result for \CORE{\delta} to the two-stage slices with few depots, so the first question is whether the exponent can be freed from $\delta$. It cannot unless $\FPT=\W{1}$, and the answer to the second question, which further bounded quantity restores tractability, runs through the capacities and the cost rows.
+Subsections~\ref{sec:core-hinge} and~\ref{sec:core-hard} encode Multicolored Clique into a minimum over one price per client, Subsection~\ref{sec:core-vertex} proves the structure of vertex flows on which the algorithms rest, and Subsections~\ref{sec:core-cap} and~\ref{sec:core-rows} treat the capacities and few cost rows.
+
+\subsection{Hinge values}\label{sec:core-hinge}
+
+A client whose demand exceeds the capacity of everything else that reaches it must open one of its own suppliers, and the cheapest open one sets a price at which the client buys its residual demand. The instances of this subsection consist of such suppliers and of facilities without opening cost that reach at most two clients.
+The optimum is then a minimization over one price per client of a separable function minus hinge terms, which is the form that the reduction of Subsection~\ref{sec:core-hard} needs.
+
+A hinge instance of \CORE{\delta} has an integer $n_2\ge1$ and two kinds of facilities. For every client $h$ and every $u\in[n_2]$ there is a supplier $i_{h,u}$ with a single arc, to $h$, of unit cost $u$, with capacity $\eta_h$ and an opening cost $f_{h,u}\ge0$.
+The other facilities form a set $I_0$, and every $i\in I_0$ has $f_i=0$, a capacity $b_i\ge1$ and arcs to a set $\access_i$ of clients with unit costs $c_{ih}\in\mathbb N$. The demands satisfy
+\begin{equation}\tag{H}\label{eq:H}
+\eta_h\ \ge\ 1+\textstyle\sum_{i\in I_0:\,h\in\access_i}b_i\qquad\text{for every client }h,
+\end{equation}
+so that the facilities of $I_0$ alone cannot serve any client. A price vector is a vector $\mathbf u=(u_h)_{h\in[\delta]}\in[n_2]^\delta$, and its hinge value is
+\begin{equation}\label{eq:hv}
+\idf{hv}(\mathbf u)=\sum_{h\in[\delta]}\bigl(f_{h,u_h}+u_h\eta_h\bigr)-\sum_{i\in I_0}b_i\max\Bigl\{0,\max_{h\in\access_i}(u_h-c_{ih})\Bigr\}
+\end{equation}
+in which the second sum subtracts the best saving of every facility of $I_0$. A facility $i\in I_0$ that sends its capacity to a client $h$ displaces $b_i$ units that the supplier of price $u_h$ would otherwise ship, and it saves $u_h-c_{ih}$ per unit.
+
+\begin{lemma}[hinge identity]\label{lem:hinge}
+Every hinge instance satisfies $\OPT=\min_{\mathbf u\in[n_2]^\delta}\idf{hv}(\mathbf u)$.
+\end{lemma}
+\begin{proof}
+For the upper bound fix $\mathbf u$, open the supplier $i_{h,u_h}$ of every client $h$, and open every $i\in I_0$ with $\max\{0,\max_{h\in\access_i}(u_h-c_{ih})\}>0$, sending its capacity $b_i$ to a client $h(i)$ that attains the maximum.
+Client $h$ then receives some amount $\eta^0_h\le\sum_{i\in I_0:h\in\access_i}b_i<\eta_h$ from $I_0$ by \eqref{eq:H}, and $i_{h,u_h}$ ships $\eta_h-\eta^0_h\in[0,\eta_h]$, within its capacity. The cost is $\sum_h f_{h,u_h}+\sum_h u_h(\eta_h-\eta^0_h)+\sum_i c_{ih(i)}b_i$, which equals $\idf{hv}(\mathbf u)$.
+
+For the lower bound take any feasible $(Y,x)$ with real $x$. For every client $h$ the facilities of $I_0$ deliver at most $\sum_{i\in I_0:h\in\access_i}b_i<\eta_h$ to $h$, so some supplier of $h$ is open, and we let $u_h$ be the least unit cost of an open supplier of $h$.
+Every open supplier of $h$ has an opening cost $f_{h,\cdot}\ge0$ and a unit cost at least $u_h$, and the suppliers of $h$ ship $\eta_h-\sum_{i\in I_0}x_{ih}$ in total. Hence the cost of $(Y,x)$ is at least
+\[
+\sum_h f_{h,u_h}+\sum_h u_h\Bigl(\eta_h-\sum_{i\in I_0}x_{ih}\Bigr)+\sum_{i\in I_0}\sum_hc_{ih}x_{ih}=\sum_h\bigl(f_{h,u_h}+u_h\eta_h\bigr)-\sum_{i\in I_0}\sum_{h\in\access_i}(u_h-c_{ih})x_{ih}.
+\]
+Since $x\ge0$ and $\sum_hx_{ih}\le b_i$, the last double sum is at most $\sum_{i\in I_0}b_i\max\{0,\max_{h\in\access_i}(u_h-c_{ih})\}$, so the cost is at least $\idf{hv}(\mathbf u)$.
+\end{proof}
+
+The lower bound uses that every supplier has a nonnegative opening cost, the cheapest open one and all others, and it holds for fractional flows and for facilities of $I_0$ that split their capacity. For a facility with two arcs, $\access_i=\{h,h'\}$, the identity $\max\{0,\mathsf p,\mathsf p'\}=\mathsf p^++\mathsf p'^+-\min\{\mathsf p^+,\mathsf p'^+\}$ for reals $\mathsf p,\mathsf p'$, with $\mathsf p^+=\max\{0,\mathsf p\}$, splits its term in \eqref{eq:hv} into
+\begin{equation}\label{eq:split}
+-b_i(u_h-c_{ih})^+-b_i(u_{h'}-c_{ih'})^+ + b_i\min\bigl\{(u_h-c_{ih})^+,(u_{h'}-c_{ih'})^+\bigr\}.
+\end{equation}
+The first two terms depend on one price each and can be absorbed into the opening costs of the suppliers. A facility with two arcs therefore acts as a penalty $b_i\min\{\cdot,\cdot\}$ on a pair of prices, and the next subsection shows that sums of such penalties express any function of two prices up to separable terms.
+
+\subsection{Hardness in the number of customers}\label{sec:core-hard}
+
+The source problem is Multicolored Clique, which asks, for a graph $G=(V,E)$ whose vertex set is partitioned into classes $V_1,\dots,V_{k_0}$, whether $G$ has a clique with one vertex in every class. It is \W{1}-hard parameterized by $k_0$ \citep{FellowsHermelinRosamondVialette2009}, \citep[Ch.~13]{Cygan2015}, and we assume $k_0\ge2$.
+Adding isolated vertices keeps the answer, so we assume that every class has the same size $n_2$ and identify each class with $[n_2]$. For classes $a<a'$ put $\theta_{aa'}(u,\tilde u)=0$ if vertex $u$ of $V_a$ and vertex $\tilde u$ of $V_{a'}$ are adjacent and $\theta_{aa'}(u,\tilde u)=1$ otherwise.
+A clique is then a choice $(u_a)_{a\in[k_0]}$ with $\sum_{a<a'}\theta_{aa'}(u_a,u_{a'})=0$, and the reduction must express each function $\theta_{aa'}$ on $[n_2]^2$ by penalties of the form \eqref{eq:split}.
+
+For a function $\Theta:[n_2]^2\to\mathbb Z$ its mixed difference at $(u,\tilde u)\in\{2,\dots,n_2\}^2$ is
+\[
+\partial\Theta(u,\tilde u)=\Theta(u,\tilde u)-\Theta(u-1,\tilde u)-\Theta(u,\tilde u-1)+\Theta(u-1,\tilde u-1).
+\]
+Summing $\partial\Theta$ over $\{2,\dots,u\}\times\{2,\dots,\tilde u\}$ telescopes to $\Theta(u,\tilde u)-\Theta(1,\tilde u)-\Theta(u,1)+\Theta(1,1)$, so a function whose mixed differences all vanish is modular, that is, the sum of a function of $u$ and a function of $\tilde u$.
+For $(u_0,\tilde u_0)\in\{2,\dots,n_2\}^2$ we use the two hinge functions
+\[
+\idf{hg}^+_{u_0\tilde u_0}(u,\tilde u)=\min\bigl\{(u-u_0+1)^+,(\tilde u-\tilde u_0+1)^+\bigr\},\qquad \idf{hg}^-_{u_0\tilde u_0}(u,\tilde u)=\min\bigl\{(u-u_0+1)^+,(\tilde u_0-\tilde u)^+\bigr\},
+\]
+the diagonal ray $\mathsf{dg}_{u_0\tilde u_0}$, the indicator function of $u-u_0=\tilde u-\tilde u_0\ge0$, and the anti-diagonal ray $\mathsf{ad}_{u_0\tilde u_0}$, the indicator function of $u-u_0=\tilde u_0-\tilde u\ge0$, both restricted to $\{2,\dots,n_2\}^2$.
+
+\begin{lemma}[ray decomposition]\label{lem:rays}
+(a) On $\{2,\dots,n_2\}^2$ the mixed differences of the hinge functions are $\partial\,\idf{hg}^+_{u_0\tilde u_0}=\mathsf{dg}_{u_0\tilde u_0}$ and $\partial\,\idf{hg}^-_{u_0\tilde u_0}=-\mathsf{ad}_{u_0\tilde u_0}$.
+(b) Every function $\Xi:\{2,\dots,n_2\}^2\to\mathbb Z$ can be written as $\Xi=\sum_{(u_0,\tilde u_0)}\mu^+_{u_0\tilde u_0}\mathsf{dg}_{u_0\tilde u_0}-\sum_{(u_0,\tilde u_0)}\mu^-_{u_0\tilde u_0}\mathsf{ad}_{u_0\tilde u_0}$ with nonnegative integers $\mu^\pm_{u_0\tilde u_0}\le(n_2-1)\max|\Xi|$, computed in time polynomial in $n_2$ and $\max|\Xi|$.
+\end{lemma}
+\begin{proof}
+(a) Write $\mathsf p=(u-u_0+1)^+$ and $\mathsf p'=(\tilde u-\tilde u_0+1)^+$, so that $\mathsf p$ drops to $\mathsf p-1$ when $u$ drops by one if $\mathsf p\ge1$ and stays $0$ otherwise, and likewise for $\mathsf p'$. If $\mathsf p,\mathsf p'\ge1$ the mixed difference of $\min\{\mathsf p,\mathsf p'\}$ is $\min\{\mathsf p,\mathsf p'\}-\min\{\mathsf p-1,\mathsf p'\}-\min\{\mathsf p,\mathsf p'-1\}+\min\{\mathsf p-1,\mathsf p'-1\}$, which is $1$ for $\mathsf p=\mathsf p'$ and $0$ otherwise, and if $\mathsf p=0$ or $\mathsf p'=0$ all four terms vanish.
+So $\partial\,\idf{hg}^+_{u_0\tilde u_0}$ is $1$ exactly when $u-u_0=\tilde u-\tilde u_0\ge0$. For $\idf{hg}^-_{u_0\tilde u_0}$ put $\mathsf p''=(\tilde u_0-\tilde u)^+$, which rises to $\mathsf p''+1$ when $\tilde u$ drops by one if $\tilde u\le \tilde u_0$ and stays $0$ when $\tilde u>\tilde u_0$.
+For $\mathsf p\ge1$ and $\tilde u\le \tilde u_0$ the mixed difference is $\min\{\mathsf p,\mathsf p''\}-\min\{\mathsf p-1,\mathsf p''\}-\min\{\mathsf p,\mathsf p''+1\}+\min\{\mathsf p-1,\mathsf p''+1\}$, which is $-1$ for $\mathsf p=\mathsf p''+1$ and $0$ otherwise, and in the remaining cases all four terms vanish. Hence $\partial\,\idf{hg}^-_{u_0\tilde u_0}$ is $-1$ exactly when $u-u_0=\tilde u_0-\tilde u\ge0$.
+
+(b) We process the points $(u,\tilde u)$ by increasing $u$ and write $\mathsf S^+(u,\tilde u)=\sum_{u'\le u}\mu^+_{u',\tilde u-u+u'}$ and $\mathsf S^-(u,\tilde u)=\sum_{u'\le u}\mu^-_{u',\tilde u+u-u'}$, the sums over the rays through $(u,\tilde u)$, with all terms outside $\{2,\dots,n_2\}^2$ equal to zero. Every ray through $(u,\tilde u)$ starts at $(u,\tilde u)$ or at a point with smaller first coordinate.
+Put $\varsigma(u,\tilde u)=\Xi(u,\tilde u)-\mathsf S^+(u-1,\tilde u-1)+\mathsf S^-(u-1,\tilde u+1)$, $\mu^+_{u\tilde u}=\varsigma(u,\tilde u)^+$ and $\mu^-_{u\tilde u}=(-\varsigma(u,\tilde u))^+$. Then $\mathsf S^+(u,\tilde u)-\mathsf S^-(u,\tilde u)=\mathsf S^+(u-1,\tilde u-1)-\mathsf S^-(u-1,\tilde u+1)+\varsigma(u,\tilde u)=\Xi(u,\tilde u)$, which is the decomposition.
+The same recursion gives $\mathsf S^+(u,\tilde u)=\max\{\mathsf S^+(u-1,\tilde u-1),\Xi(u,\tilde u)+\mathsf S^-(u-1,\tilde u+1)\}$ and $\mathsf S^-(u,\tilde u)=\max\{\mathsf S^-(u-1,\tilde u+1),\mathsf S^+(u-1,\tilde u-1)-\Xi(u,\tilde u)\}$, and induction on $u$ gives $0\le\mathsf S^\pm(u,\tilde u)\le(u-1)\max|\Xi|$. The bound follows from $\mu^\pm_{u\tilde u}\le\mathsf S^\pm(u,\tilde u)$ and $u\le n_2$.
+\end{proof}
+
+\begin{figure}[!htb]
+\centering
+\input{figures/fig_gadget}
+\caption{Suppliers of $h_a$, a linking facility of class $a$ and both kinds of pair facilities of classes $a<a'$, with unit costs.}\label{fig:gadget}
+\end{figure}
+The construction uses two clients per class, client $h_a$ carrying the vertex chosen in class $a$ as its price and client $\bar h_a$ carrying the antitone copy $n_2+1-u_a$ of that price. The copy is needed because a penalty of the form \eqref{eq:split} is nondecreasing in both prices and can therefore produce the negative mixed differences of Lemma~\ref{lem:rays} only through a decreasing function of one of them.
+Pair facilities realize every $\theta_{aa'}$ up to modular terms, linking facilities force the copy to be antitone, as Figure~\ref{fig:gadget} shows for two classes $a<a'$, and the opening costs of the suppliers cancel all terms that depend on one price only.
+
+
+\begin{definition}[hinge construction]\label{def:hingecon}
+Let $G$ be an instance of Multicolored Clique with $k_0\ge2$ classes of size $n_2$. The hinge instance $\mathcal I(G)$ has the $\delta=2k_0$ clients $h_a$ and $\bar h_a$, $a\in[k_0]$, the suppliers of Subsection~\ref{sec:core-hinge}, and the following facilities of $I_0$, whose capacity $\idc{lc}$ is fixed in~(c).
+\begin{enumerate}
+\item[(a)] For classes $a<a'$, Lemma~\ref{lem:rays}(b) applied to $\Xi=\partial\theta_{aa'}$ gives coefficients $\mu^\pm_{u_0\tilde u_0}(aa')\le2(n_2-1)$. For each $(u_0,\tilde u_0)$ with $\mu^+_{u_0\tilde u_0}(aa')>0$ there is a pair facility of capacity $\mu^+_{u_0\tilde u_0}(aa')$ with arcs to $h_a$ of cost $u_0-1$ and to $h_{a'}$ of cost $\tilde u_0-1$. For each $(u_0,\tilde u_0)$ with $\mu^-_{u_0\tilde u_0}(aa')>0$ there is a pair facility of capacity $\mu^-_{u_0\tilde u_0}(aa')$ with arcs to $h_a$ of cost $u_0-1$ and to $\bar h_{a'}$ of cost $n_2+1-\tilde u_0$.
+\item[(b)] For every class $a$ and every $\ell\in\{0,\dots,n_2\}$ there is a linking facility of capacity $\idc{lc}$ with arcs to $h_a$ of cost $\ell$ and to $\bar h_a$ of cost $n_2-\ell$.
+\item[(c)] The remaining quantities are defined in the order below, for classes $a<a'$, prices $u,\tilde u,\bar u\in[n_2]$ and clients $h$. Here $\idc{cp}_{a'}$ is the total capacity of the pair facilities with an arc to $\bar h_{a'}$, a maximum over an empty range is $0$, and every sum over $i$ runs over the facilities $i\in I_0$ with $h\in\access_i$.
+\begin{align*}
+&\idf{pen}_{aa'}=\textstyle\sum\mu^+_{u_0\tilde u_0}(aa')\,\idf{hg}^+_{u_0\tilde u_0}+\sum\mu^-_{u_0\tilde u_0}(aa')\,\idf{hg}^-_{u_0\tilde u_0}, && \Theta_{aa'}=\idf{pen}_{aa'}-\theta_{aa'},\\
+&\idf{rm}_{aa'}(u)=\Theta_{aa'}(u,1)-\Theta_{aa'}(1,1), && \idf{rm}'_{aa'}(\tilde u)=\Theta_{aa'}(1,\tilde u),\\
+&\idf{rm}''_{a'}(\bar u)=\textstyle\sum_{a<a'}\idf{rm}'_{aa'}(n_2+1-\bar u), && \idc{st}_{a'}=\max_{2\le\bar u\le n_2}\bigl|\idf{rm}''_{a'}(\bar u)-\idf{rm}''_{a'}(\bar u-1)\bigr|,\\
+&\idc{sl}=1+\max_{a'}(\idc{cp}_{a'}+\idc{st}_{a'}), && \idc{lc}=\idc{sl}+1+\max_{a'}(\idc{cp}_{a'}+\idc{st}_{a'}),\\
+&\eta_h=1+\textstyle\sum_ib_i, && \\
+&\idf{un}_{h_a}(u)=-\idc{sl}\cdot u-\textstyle\sum_{a'>a}\idf{rm}_{aa'}(u), && \idf{un}_{\bar h_{a'}}(\bar u)=-\idc{sl}\cdot \bar u-\idf{rm}''_{a'}(\bar u),\\
+&\idf{pc}_h(u)=\idf{un}_h(u)-u\eta_h+\textstyle\sum_ib_i(u-c_{ih})^+, && \idc{nc}_h=-\min_{u'\in[n_2]}\idf{pc}_h(u'),\\
+&f_{h,u}=\idf{pc}_h(u)+\idc{nc}_h, && B=\textstyle\sum_h\idc{nc}_h-\idc{sl}\cdot k_0(n_2+1).
+\end{align*}
+\end{enumerate}
+\end{definition}
+
+In Definition~\ref{def:hingecon} the names recall the role of each quantity. The functions $\idf{rm}$, $\idf{rm}'$ and $\idf{rm}''$ are the modular remainders of the pair penalties, and $\idc{st}_{a'}$ is the largest step of a remainder. The number $\idc{sl}$ is the slope of the unary terms and $\idc{lc}$ the linking capacity, while $\idf{un}$, $\idf{pc}$ and $\idc{nc}$ are the unary terms, the price costs and their normalizing constants.
+Each quantity uses only the pair facilities and the quantities before it, so the definition is not circular. Every opening cost $f_{h,u}$ is a nonnegative integer with $\min_uf_{h,u}=0$, and \eqref{eq:H} holds by the choice of $\eta_h$. By Lemma~\ref{lem:rays}, $\Theta_{aa'}$ has zero mixed differences, so telescoping gives on $[n_2]^2$
+\begin{equation}\label{eq:penclaim}
+\idf{pen}_{aa'}(u,\tilde u)=\theta_{aa'}(u,\tilde u)+\idf{rm}_{aa'}(u)+\idf{rm}'_{aa'}(\tilde u).
+\end{equation}
+We write a price vector of $\mathcal I(G)$ as $(u_a,\bar u_a)_{a\in[k_0]}$ with $u_a=u_{h_a}$ and $\bar u_a=u_{\bar h_a}$, and call it linked if $\bar u_a=n_2+1-u_a$ for every class $a$.
+
+\begin{lemma}\label{lem:hingeclique}
+The instance $\mathcal I(G)$ is computable in time polynomial in $n_2$ and $k_0$, every number in it, and $|B|$, is in $O(k_0^2n_2^6)$, and every facility has at most two arcs. Its hinge value satisfies $\min\idf{hv}\le B$ if $G$ has a multicolored clique and $\min\idf{hv}\ge B+1$ otherwise.
+\end{lemma}
+
+The proof writes $\idf{hv}$ as a sum of terms that each depend on one or two prices and then shows two facts. On linked price vectors the hinge value is $B$ plus the number of non-adjacent pairs among the chosen vertices, and from any price vector a linked one of no larger hinge value is reached by moving each copy $\bar u_{a'}$ towards $n_2+1-u_{a'}$.
+The constants make the second fact work, because a unit of misalignment costs at least $\idc{lc}$ in the linking facilities, more than the gain $\idc{sl}+\idc{st}_{a'}$ in the unary term. A unit of alignment from below gains $\idc{sl}$, which exceeds the loss $\idc{cp}_{a'}+\idc{st}_{a'}$ in the pair facilities and the unary term.
+
+\begin{proof}
+Lemma~\ref{lem:rays} gives at most $2(n_2-1)^2$ pair facilities per pair of classes, with capacities at most $2(n_2-1)$ because $|\partial\theta_{aa'}|\le2$, and there are $k_0(n_2+1)$ linking facilities and $2k_0n_2$ suppliers. Every hinge function is at most $n_2$, so $|\idf{pen}_{aa'}|$, $|\idf{rm}_{aa'}|$ and $|\idf{rm}'_{aa'}|$ are in $O(n_2^4)$, $\idc{cp}_{a'}$ is in $O(k_0n_2^3)$, and $\idc{st}_{a'}$, $\idc{sl}$ and $\idc{lc}$ are in $O(k_0n_2^4)$. A client meets $n_2+1$ linking facilities and pair facilities of total capacity $O(k_0n_2^3)$, so $\eta_h$ is in $O(k_0n_2^5)$.
+Then $|\idf{un}_h(u)|$ is in $O(k_0n_2^5)$, while $u\eta_h$ and $\sum_{i}b_i(u-c_{ih})^+$ are at most $n_2\eta_h$, so $|\idf{pc}_h|$, $\idc{nc}_h$ and $f_{h,u}$ are in $O(k_0n_2^6)$, and the sum of $2k_0$ terms $\idc{nc}_h$ gives $|B|$ in $O(k_0^2n_2^6)$. All unit costs lie in $\{0,\dots,n_2\}$.
+
+Every facility of $I_0$ has two arcs, so \eqref{eq:split} applies to each, and its first two terms cancel against the sum in $\idf{pc}_h$. \predisplaypenalty=0 With $\idc{nc}=\sum_h\idc{nc}_h$ this gives
+\begin{equation}\label{eq:hvsplit}
+\idf{hv}=\idc{nc}+\sum_{a}\bigl(\idf{un}_{h_a}(u_a)+\idf{un}_{\bar h_a}(\bar u_a)+\idf{Lk}_a(u_a,\bar u_a)\bigr)+\sum_{a<a'}\idf{PEN}_{aa'}(u_a,u_{a'},\bar u_{a'}),
+\end{equation}
+where $\idf{Lk}_a(u_a,\bar u_a)=\idc{lc}\cdot \sum_{\ell=0}^{n_2}\min\{(u_a-\ell)^+,(\bar u_a-n_2+\ell)^+\}$ collects the linking facilities of class $a$ and $\idf{PEN}_{aa'}$ collects the pair facilities of $a<a'$, namely $\sum\mu^+_{u_0\tilde u_0}(aa')\,\idf{hg}^+_{u_0\tilde u_0}(u_a,u_{a'})$ plus $\sum\mu^-_{u_0\tilde u_0}(aa')\min\{(u_a-u_0+1)^+,(\bar u_{a'}-n_2-1+\tilde u_0)^+\}$.
+The term of $\ell$ in $\idf{Lk}_a$ is positive exactly when $n_2+1-\bar u_a\le\ell\le u_a-1$, and it is then at least $\idc{lc}$ because its arguments are integers, so $\idf{Lk}_a=0$ if $u_a+\bar u_a\le n_2+1$.
+
+On a linked price vector $\idf{Lk}_a=0$, and $(\bar u_{a'}-n_2-1+\tilde u_0)^+=(\tilde u_0-u_{a'})^+$ gives $\idf{PEN}_{aa'}=\idf{pen}_{aa'}(u_a,u_{a'})$, which \eqref{eq:penclaim} splits into $\theta_{aa'}(u_a,u_{a'})+\idf{rm}_{aa'}(u_a)+\idf{rm}'_{aa'}(u_{a'})$. The unary terms sum to $-\idc{sl}\cdot \sum_a(u_a+\bar u_a)-\sum_{a<a'}\idf{rm}_{aa'}(u_a)-\sum_{a<a'}\idf{rm}'_{aa'}(u_{a'})$, because $\idf{rm}''_{a'}(\bar u_{a'})=\sum_{a<a'}\idf{rm}'_{aa'}(u_{a'})$.
+With $u_a+\bar u_a=n_2+1$ the modular parts cancel and \eqref{eq:hvsplit} becomes $\idf{hv}=\idc{nc}-\idc{sl}\cdot k_0(n_2+1)+\sum_{a<a'}\theta_{aa'}(u_a,u_{a'})=B+\sum_{a<a'}\theta_{aa'}(u_a,u_{a'})$.
+
+Now fix the prices $u_a$ and one class $a'$, and vary $\bar u_{a'}$ alone. By \eqref{eq:hvsplit} only $\idf{un}_{\bar h_{a'}}(\bar u_{a'})$, $\idf{Lk}_{a'}$ and the terms of $\idf{PEN}_{aa'}$ with $a<a'$ that contain $\bar u_{a'}$ change.
+These pair terms are nondecreasing in $\bar u_{a'}$ and each rises by at most its capacity when $\bar u_{a'}$ rises by one, so together they rise by at most $\idc{cp}_{a'}$. A step of $\bar u_{a'}$ by one changes $\idf{un}_{\bar h_{a'}}$ by $\mp\idc{sl}$ plus at most $\idc{st}_{a'}$ in absolute value, and $\idc{st}_{a'}$ bounds both directions because it takes absolute values, since $\idf{rm}''_{a'}$ need not be monotone.
+If $u_{a'}+\bar u_{a'}\ge n_2+2$, lowering $\bar u_{a'}$ by one keeps $\bar u_{a'}\ge1$, does not raise the pair terms, raises the unary term by at most $\idc{sl}+\idc{st}_{a'}$, and removes the term $\ell=n_2+1-\bar u_{a'}$ of $\idf{Lk}_{a'}$, which equals $\idc{lc}$, while the other terms of $\idf{Lk}_{a'}$ do not rise.
+If $u_{a'}+\bar u_{a'}\le n_2$, raising $\bar u_{a'}$ by one keeps $\bar u_{a'}\le n_2$ and $\idf{Lk}_{a'}=0$, changes the unary term by at most $-\idc{sl}+\idc{st}_{a'}$ and raises the pair terms by at most $\idc{cp}_{a'}$. By the definitions of $\idc{sl}$ and $\idc{lc}$ the two moves change $\idf{hv}$ by at most
+\begin{equation}\label{eq:steps}
+\idc{sl}+\idc{st}_{a'}-\idc{lc}\le-1\qquad\text{and}\qquad\idc{cp}_{a'}+\idc{st}_{a'}-\idc{sl}\le-1,
+\end{equation}
+respectively.
+Repeating these steps for every class moves any price vector to a linked one with the same $u_a$ and a hinge value that is no larger.
+
+If $G$ has a multicolored clique $(u_a)$, the linked vector with these $u_a$ has $\idf{hv}=B$. If $G$ has none, every linked vector has $\sum_{a<a'}\theta_{aa'}(u_a,u_{a'})\ge1$, because the padded vertices are isolated, so $\idf{hv}\ge B+1$ on linked vectors and, by the previous paragraph, on all price vectors.
+\end{proof}
+
+\begin{example}\label{ex:hinge}
+Let $k_0=n_2=2$, and let the only edge of $G$ join vertex $1$ of $V_1$ to vertex $1$ of $V_2$, so that $\theta_{12}(1,1)=0$ and $\theta_{12}=1$ at the other three points. The only mixed difference is $\partial\theta_{12}(2,2)=-1$, so Lemma~\ref{lem:rays} gives $\mu^-_{22}(12)=1$ and no other coefficient.
+There is one pair facility, of capacity $1$, with arcs to $h_1$ and to $\bar h_2$ of cost $1$, and $\idf{pen}_{12}(u,\tilde u)=\min\{(u-1)^+,(2-\tilde u)^+\}$ is $1$ at $(2,1)$ and $0$ elsewhere. Hence $\idf{rm}_{12}\equiv0$, $\idf{rm}'_{12}(1)=0$ and $\idf{rm}'_{12}(2)=-1$, which satisfy \eqref{eq:penclaim}.
+Then $\idf{rm}''_2(1)=-1$, $\idf{rm}''_2(2)=0$, $\idc{st}_2=\idc{cp}_2=1$ and $\idc{st}_1=\idc{cp}_1=0$, so $\idc{sl}=3$ and $\idc{lc}=6$, and the six linking facilities have capacity $6$.
+The demands are $\eta_{h_1}=\eta_{\bar h_2}=20$ and $\eta_{h_2}=\eta_{\bar h_1}=19$. The opening costs of the suppliers of price $1$ and $2$ are $10$ and $0$ for $h_1$, $h_2$ and $\bar h_1$ and $11$ and $0$ for $\bar h_2$, and $B=88$.
+On the four linked price vectors $\idf{hv}=88+\theta_{12}(u_1,u_2)$, which is $88$ for $(u_1,u_2)=(1,1)$ and $89$ otherwise. The unlinked vector with all four prices equal to $1$ has $\idf{hv}=95$.
+Raising $\bar u_1$ to $2$ gives $92$, and raising $\bar u_2$ to $2$ then gives the linked value $88$, two steps as in \eqref{eq:steps}. Lemma~\ref{lem:hinge} then gives $\OPT=\min\idf{hv}=88=B$, which the suppliers of price $1$ of $h_1$ and $h_2$ together with all facilities without opening cost attain, as the clique of the single edge requires.
+\end{example}
+
+\begin{theorem}\label{thm:corehard}
+Under unary encoding \CORE{\delta} is \W{1}-hard parameterized by $\delta$, already on instances in which every facility has at most two arcs, every facility with two arcs has opening cost zero and all finite unit costs lie in $\{0,\dots,n_2\}$. It remains \W{1}-hard when all arcs are present, and it is in \XP{} by Corollary~\ref{prop:corexp}.
+\end{theorem}
+\begin{proof}
+Map an instance $G$ of Multicolored Clique with $k_0\ge2$ classes to $\mathcal I(G)$ with budget $B$ if $B\ge0$, and if $B<0$ to the no-instance with budget $0$ and one facility of opening cost $0$ and capacity $1$ reaching one client of demand $2$ at cost $0$. The second case is correct because $\OPT\ge0$, so by Lemmas~\ref{lem:hinge} and~\ref{lem:hingeclique} a graph with a multicolored clique has $\OPT=\min\idf{hv}\le B$ and hence $B\ge0$.
+In the first case Lemmas~\ref{lem:hinge} and~\ref{lem:hingeclique} give $\OPT\le B$ exactly when $G$ has a multicolored clique, the map runs in polynomial time with numbers polynomial in $n_2$ and $k_0$, so the unary instance has polynomial size, and $\delta=2k_0$. Replace every absent arc by an arc of cost $\hat c=1+\max(B,n_2)$. For a fixed open set the flows form a transportation polytope, a set of nonnegative matrices with prescribed row and column sums, with integral data once a slack client absorbs the unused capacity, so a cheapest flow can be taken integral \citep{Schrijver1986}. An integral flow on an added arc costs at least $\hat c>B$, so a solution of cost at most $B$ uses no added arc, and the answer is unchanged.
+\end{proof}
+
+The instances of Theorem~\ref{thm:corehard} have $n_2+1$ distinct finite unit costs and a number of distinct cost rows that grows with the number of facilities, and Subsection~\ref{sec:core-rows} shows that this growth is unavoidable unless $\FPT=\W{1}$. Their capacities take many values, but two suffice for hardness and one does not (Subsection~\ref{sec:core-cap}).
+
+\subsection{Vertex flows and special facilities}\label{sec:core-vertex}
+
+All algorithms of this section and of Section~\ref{sec:two} rest on one observation about flows that cannot be improved by moving mass around a cycle, namely that their arcs strictly between the bounds form a forest. Once a forest is fixed, the flow on it is forced by the amounts at its nodes, and only these amounts remain to be chosen.
+We state it for general networks, which cover the flows of Subsections~\ref{sec:core-cap} and~\ref{sec:core-rows} and of Section~\ref{sec:two}.
+
+A network consists of a digraph $(\mathcal U,\mathcal E)$ with node set $\mathcal U=\mathcal U_{\rm var}\cup\mathcal U_{\rm fix}$. A fixed node $v$ has a prescribed net outflow $\omega_v\in\mathbb Z$, negative for demands, and $\bar\omega$ denotes the sum of $|\omega_v|$ over the fixed nodes with $\omega_v<0$. A variable node $v$ has a cost function $\Psi_v:\{0,\dots,\bar\omega\}\to\mathbb N\cup\{\infty\}$ given as an array and a free nonnegative net outflow $\vartheta_v$, its load.
+Every arc $(v,v')\in\mathcal E$ has a unit cost $c_{vv'}\ge 0$, an upper bound $\idc{ub}_{vv'}\in\mathbb N\cup\{\infty\}$ and a fixed charge $\phi_{vv'}\ge 0$.
+For a forest $\Phi\subseteq\mathcal E$ whose components are rooted, $\mathcal V_v$ denotes the node set of the subtree of $v$, and $\idf{net}(v)$ is the sum over $\mathcal V_v$ of the net outflows $\vartheta_{v'}$ or $\omega_{v'}$. Every non-root node $v$ has exactly one arc of $\Phi$ to its parent, with flow $x_v$, unit cost $c_v$, bound $\idc{ub}_v$ and charge $\phi_v$.
+
+\begin{lemma}\label{lem:flowforest}
+Let $\Phi$ be a rooted forest and let the net outflows be given. A flow supported on $\Phi$ with these net outflows exists if and only if $\idf{net}(o)=0$ for every root $o$, and it is then unique. For a non-root $v$ the arc of $\Phi$ joining $v$ to its parent carries $x_v=\idf{net}(v)$ if it is directed from $v$ to the parent and $x_v=-\idf{net}(v)$ otherwise, and the flow is nonnegative and respects the bounds if and only if $0\le x_v\le \idc{ub}_v$ for these values.
+\end{lemma}
+\begin{proof}
+Summing the balance equations over $\mathcal V_v$ cancels all arcs inside the subtree and leaves the single arc that leaves it, which gives the formula for $x_v$ and, for a root $o$, the equation $\idf{net}(o)=0$. Conversely the formula defines a flow, and the balance at a node $v$ holds because the net outflow of $v$ equals $\idf{net}(v)$ minus the values $\idf{net}(v')$ of its children $v'$, each taken with the sign of its arc, which is the prescribed value at $v$.
+\end{proof}
+
+\begin{lemma}\label{lem:vertex}
+Let $\vartheta$ be loads for which the set of flows with bounds $0\le x_{vv'}\le \idc{ub}_{vv'}$ and net outflows $\vartheta_v$, $\omega_v$ is nonempty. Then a cost-minimizing flow exists that is a vertex of this set, and at every vertex the arcs with $0<x_{vv'}<\idc{ub}_{vv'}$ form a forest when the directions are ignored.
+\end{lemma}
+\begin{proof}
+The set is a pointed polyhedron and the costs are nonnegative, so a minimum is attained at a vertex \citep{Schrijver1986}. If the arcs strictly between their bounds contained a cycle, adding and subtracting a small multiple of the circulation along it would give two feasible flows with midpoint $x$, contradicting that $x$ is a vertex.
+\end{proof}
+
+Lemma~\ref{lem:vertex} is the classical fact that the free arcs of a basic solution of a network flow problem form a forest \citep{Schrijver1986}, the bounded-arc version of the forest support of \citet{EricksonMonmaVeinott1987}. It needs arcs with bounds, because for node capacities it fails on the plain support. With one factory of capacity $2$, two depots of capacity $1$ and one customer of demand $2$, the only routing sends one unit through each depot, and its four arcs of positive flow form a cycle that no shift can use.
+After each depot is split into an entry and an exit node, the depot arcs sit at their upper bound and are not free. In \CORE{\delta} the capacities are node capacities as well, and a slack client turns them into balances.
+For an open set $Y$ let $\mathcal Q(Y)$ be the polytope of flows $x\ge0$ with $\sum_{i\in Y}x_{ih}=\eta_h$ for every client $h$, $\sum_hx_{ih}\le b_i$ for every $i\in Y$, and $x_{ih}=0$ if $i\notin Y$ or $c_{ih}=\infty$.
+For a flow $x\in\mathcal Q(Y)$ an open facility is idle if it ships nothing, dedicated if it ships its whole capacity to a single client, and special otherwise, that is, if it ships to at least two clients or ships a positive amount below its capacity.
+
+The next lemma applies to the facility side the classical bound of $|\text{rows}|+|\text{columns}|-1$ on the number of positive entries of a basic solution of a transportation problem \citep{Schrijver1986}.
+
+\begin{lemma}\label{lem:special}
+Let $Y$ contain no facility of capacity zero and let $x$ be a vertex of $\mathcal Q(Y)$. Then at most $\delta$ facilities of $Y$ are special for $x$.
+\end{lemma}
+\begin{proof}
+Add a client $0$ with demand $\sum_{i\in Y}b_i-\bar\eta$ and put $x_{i0}=b_i-\sum_hx_{ih}$. The map $x\mapsto(x,(x_{i0})_{i\in Y})$ is an affine bijection from $\mathcal Q(Y)$ onto the face, defined by $x_{ih}=0$ on absent arcs, of the transportation polytope on $Y\times([\delta]\cup\{0\})$ with row sums $b_i$ and column sums $\eta_h$ and $\sum_{i\in Y}b_i-\bar\eta$, so the image of $x$ is a vertex of that face and hence of the polytope.
+If its support contained a cycle, which alternates between facilities and clients, adding and subtracting a small amount alternately along the cycle would keep all row and column sums and give two feasible points with midpoint $(x,x_{\cdot0})$. Hence the support is a forest on $|Y|+\delta+1$ nodes and has at most $|Y|+\delta$ arcs.
+Every $i\in Y$ has row sum $b_i>0$ and hence degree $\deg_i\ge1$ in the support, so $\sum_{i\in Y}(\deg_i-1)\le\delta$. A special facility has a positive shipment and either a second client arc or a positive slack $x_{i0}$, so $\deg_i\ge2$, and there are at most $\delta$ of them.
+\end{proof}
+
+\subsection{The capacity frontier}\label{sec:core-cap}
+
+Lemma~\ref{lem:special} splits an optimal solution into at most $\delta$ special facilities and many dedicated ones, each of which ships its whole capacity to one client. With a single capacity value $b$, a dedicated facility at client $h$ delivers exactly $b$ units, so the number of dedicated facilities at $h$ is fixed up to $\delta+1$ values by the demand.
+
+\begin{theorem}\label{thm:uniform}
+If all facilities have the same capacity $b$, \CORE{\delta} is solvable with $O((\delta+1)\,2^{\delta(\delta+1)}(\delta+1)^\delta(n^3+n\delta^2)+n\delta)$ arithmetic operations on integers whose bit length is polynomial in $N$, also when its numbers are written in binary. Hence \CORE{\delta} with a single capacity value is \FPT{} parameterized by $\delta$, for a computable function in $2^{O(\delta^2)}$.
+\end{theorem}
+
+The algorithm guesses the number $s\le\delta$ of special facilities, the forest $\Phi$ formed by their positive shipments together with a slack client, and for every client $h$ the number $\idc{nd}_h$ of dedicated facilities at $h$. The guess determines the total $\eta^{\rm sp}_h=\eta_h-b\cdot\idc{nd}_h$ that the special facilities ship to $h$ and hence, by Lemma~\ref{lem:flowforest}, the flow of every special facility, and a minimum-cost assignment then chooses the facilities.
+
+\begin{proof}
+If $\bar\eta=0$ the answer is yes, and if $\bar\eta>0$ and $b=0$ it is no. Otherwise replace $b$ by $\min(b,\bar\eta)$, which changes no feasible solution because no facility ships more than $\bar\eta$.
+For every $s\in\{0,\dots,\delta\}$, every forest $\Phi$ in the complete bipartite graph between roles $\zeta\in[s]$ and the clients $[\delta]\cup\{0\}$ in which every role has an arc, and every vector $(\idc{nd}_h)_{h\in[\delta]}$ of integers with $\max(0,\lceil\eta_h/b\rceil-s)\le \idc{nd}_h\le\lfloor\eta_h/b\rfloor$, the algorithm puts $\eta^{\rm sp}_h=\eta_h-b\cdot\idc{nd}_h$ and rejects the guess unless $\sum_h\eta^{\rm sp}_h\le sb$ and $\sum_h\idc{nd}_h+s\le n$.
+It gives every role the net outflow $b$, client $h$ the net outflow $-\eta^{\rm sp}_h$ and client $0$ the net outflow $\sum_h\eta^{\rm sp}_h-sb$, and it computes the flow $X$ on $\Phi$ by Lemma~\ref{lem:flowforest}, rejecting the guess if $X$ does not exist or is negative somewhere.
+It then forms $\idc{nd}_h$ dedicated slots for every client $h$, in which facility $i$ costs $f_i+bc_{ih}$, and one slot for every role $\zeta$, in which facility $i$ costs $f_i+\sum_hc_{ih}X_{\zeta h}$, an entry being forbidden if it uses an arc with $c_{ih}=\infty$ and positive flow. The output is the least value, over all guesses, of a minimum-cost assignment of distinct facilities to all slots.
+
+For soundness, the facilities of a finite assignment are opened. A facility in a dedicated slot of $h$ ships $b$ to $h$, and a facility in the slot of role $\zeta$ ships $X_{\zeta h}$ to every client $h$, at most $b$ in total because $X_{\zeta0}\ge0$, so client $h$ receives $b\cdot\idc{nd}_h+\sum_\zeta X_{\zeta h}=\eta_h$ along finite arcs, and every output value is the cost of a feasible solution.
+
+For completeness, let $(Y^*,x^*)$ be optimal with $x^*$ a vertex of $\mathcal Q(Y^*)$, which exists because a linear objective attains its minimum over a polytope at a vertex. Closing the idle facilities costs nothing and keeps $x^*$ a vertex, since $\mathcal Q(Y^*\setminus\{i\})$ is the face $x_{i\cdot}=0$ of $\mathcal Q(Y^*)$.
+By Lemma~\ref{lem:special} the set $Y^{\rm sp}$ of special facilities has $s=|Y^{\rm sp}|\le\delta$ and every other facility is dedicated, and the number $\idc{nd}_h$ of dedicated facilities at $h$ lies in the guessed range because $\eta^{\rm sp}_h=\sum_{i\in Y^{\rm sp}}x^*_{ih}\in[0,sb]$.
+The restriction $X^*$ of $x^*$ to $Y^{\rm sp}$, with the slacks as shipments to client $0$, is a vertex of the transportation polytope with row sums $b$ and column sums $\eta^{\rm sp}_h$ and $sb-\sum_h\eta^{\rm sp}_h$. Two distinct points of that polytope with midpoint $X^*$ vanish wherever $X^*$ does, and appending the dedicated shipments would make $x^*$ the midpoint of two distinct points of $\mathcal Q(Y^*)$.
+Its support is therefore a forest $\Phi^*$, as in the proof of Lemma~\ref{lem:special}, and Lemma~\ref{lem:flowforest} gives $X=X^*$ for the guess $(s,\Phi^*,\idc{nd})$ with the roles numbered as $Y^{\rm sp}$. Assigning the dedicated facilities to the slots of their clients and $Y^{\rm sp}$ to the roles costs $\OPT$.
+
+There are at most $\delta+1$ values of $s$, $2^{\delta(\delta+1)}$ forests and $(\delta+1)^\delta$ vectors $\idc{nd}$. Per guess the flow on $\Phi$ costs $O(\delta^2)$, the cost matrix $O(n(\sum_h\idc{nd}_h+s)+ns\delta)$ and the assignment, with at most $n$ slots by the test $\sum_h\idc{nd}_h+s\le n$, $O(n^3)$, whatever the magnitudes of the numbers, while the capping costs $O(n\delta)$. Every number computed is bounded by a polynomial in the input numbers.
+\end{proof}
+
+The proof uses equal capacities to bound the number of dedicated facilities at a client and to make the dedicated slots interchangeable. Both uses fail for the capacities $1$ and $\idc{cd}$ of the next corollary, which rebuilds the instances of Theorem~\ref{thm:corehard} with every facility of $I_0$ split into unit copies.
+
+\begin{corollary}\label{cor:twocap}
+Under unary encoding \CORE{\delta} is \W{1}-hard parameterized by $\delta$, already on instances in which every capacity equals $1$ or a single number $\idc{cd}\ge2$ and every facility of capacity $1$ has opening cost zero and at most two arcs.
+\end{corollary}
+\begin{proof}
+Start from $\mathcal I(G)$ and replace every facility $i\in I_0$ by $b_i$ copies of capacity $1$ with opening cost $0$ and the arcs and unit costs of $i$. Put $\idc{cd}=1+\max_h\sum_{i\in I_0:h\in\access_i}b_i$, give every client the demand $\idc{cd}$ and every supplier the capacity $\idc{cd}$, and recompute the opening costs $f_{h,u}$ and $B$ by Definition~\ref{def:hingecon} with $\eta_h=\idc{cd}$.
+The copies keep the incident capacity of every client, so \eqref{eq:H} holds, and the proof of Lemma~\ref{lem:hinge} never uses that distinct facilities of $I_0$ differ. The hinge value \eqref{eq:hv} is linear in each $b_i$, so the copies contribute what $i$ contributed, and $\eta_h$ enters $\idf{hv}$ only through $f_{h,u}+u\eta_h$, which the recomputed opening costs keep equal to $\idf{un}_h(u)+\sum_{i\in I_0:h\in\access_i}b_i(u-c_{ih})^++\idc{nc}_h$ with the new constant $\idc{nc}_h$.
+Hence \eqref{eq:hvsplit} and the proofs of Lemma~\ref{lem:hingeclique} and Theorem~\ref{thm:corehard} hold unchanged, with polynomially many copies. Client $h_a$ meets $n_2+1$ linking facilities, so $\idc{cd}\ge2$, and $\idc{cd}$ depends only on the capacities of $I_0$, not on the recomputed opening costs.
+\end{proof}
+
+Between one capacity value and arbitrary capacities lies the ratio between the largest capacity $b_{\max}$ and the greatest common divisor $b_{\gcd}$ of all positive capacities, which is $\idc{cd}$ in Corollary~\ref{cor:twocap} and $1$ in Theorem~\ref{thm:uniform}.
+A bounded ratio restores tractability, at the price of a mixed integer program with few integer variables that counts the dedicated facilities of every capacity at every client. We use mixed integer linear programs $\min\{\mathfrak c^{\top}\mathfrak x:\mathfrak A\mathfrak x\le\mathfrak r,\ \mathfrak x\in\mathbb Z^{\idc{iv}}\times\mathbb R^{\idc{cv}}\}$, where $\idc{iv}$ and $\idc{cv}$ count the integer and the continuous variables. Such a program can be solved with $O(\idc{iv}^{2.5\idc{iv}}\cdot\mathrm{poly}(\idc{cv})\cdot\langle\mathfrak A,\mathfrak r,\mathfrak c\rangle)$ arithmetic operations and polynomial space, where $\langle\mathfrak A,\mathfrak r,\mathfrak c\rangle$ is the encoding length \citep[Thm.~24]{GavenciakKnopKoutecky2022}, a bound that the source attributes to \citet{FrankTardos1987} and \citet{FellowsEtAl2008}, and the space bound keeps the bit length of every intermediate number polynomial in the encoding length.
+
+\begin{theorem}\label{thm:lambda}
+Let the positive capacities of a \CORE{\delta} instance, with numbers written in unary or in binary, take $\beta$ distinct values $b^{(1)}<\dots<b^{(\beta)}=b_{\max}$ with greatest common divisor $b_{\gcd}$. Then the instance is solvable in time $(\delta+1)\,\beta^\delta\,2^{\delta(\delta+1)}\,(\delta b_{\max}/b_{\gcd}+1)^\delta\,(\delta\beta)^{O(\delta\beta)}\,N^{O(1)}$. Hence \CORE{\delta} is \FPT{} parameterized by $\delta+b_{\max}/b_{\gcd}$, for a computable function in $2^{O(\delta^2)}(\delta b_{\max}/b_{\gcd})^{O(\delta b_{\max}/b_{\gcd})}$.
+\end{theorem}
+\begin{proof}
+Facilities of capacity zero ship nothing and are deleted, and if $\bar\eta=0$ the answer is yes. A facility has class $\tau$ if its capacity is $b^{(\tau)}$. The algorithm guesses $s\in\{0,\dots,\delta\}$, a class $\tau(\zeta)\in[\beta]$ for every role $\zeta\in[s]$, a forest $\Phi$ as in the proof of Theorem~\ref{thm:uniform}, and a vector $(\eta^{\rm sp}_h)_h$ of integers with $\eta^{\rm sp}_h\ge0$, $\eta^{\rm sp}_h\equiv\eta_h\pmod{b_{\gcd}}$ and $\sum_h\eta^{\rm sp}_h\le b_{\rm sp}=\sum_\zeta b^{(\tau(\zeta))}$.
+Role $\zeta$ gets the net outflow $b^{(\tau(\zeta))}$, client $h$ the net outflow $-\eta^{\rm sp}_h$ and client $0$ the net outflow $\sum_h\eta^{\rm sp}_h-b_{\rm sp}$, and $X$ is the flow on $\Phi$ of Lemma~\ref{lem:flowforest}, the guess being rejected if it does not exist or is negative.
+The mixed integer program $\mathfrak M(\eta^{\rm sp},X)$ has integer variables $\idc{nd}_{h\tau}\ge0$ with $\sum_\tau b^{(\tau)}\idc{nd}_{h\tau}=\eta_h-\eta^{\rm sp}_h$ for every client $h$. It has continuous variables $\mathsf a_{i,(h,\tau)}\ge0$ for the facilities $i$ of class $\tau$ with $c_{ih}<\infty$, at cost $f_i+b^{(\tau)}c_{ih}$, and $\mathsf a_{i,\zeta}\ge0$ for the facilities $i$ of class $\tau(\zeta)$ with $c_{ih}<\infty$ whenever $X_{\zeta h}>0$, at cost $f_i+\sum_hc_{ih}X_{\zeta h}$.
+Its constraints are $\sum_i\mathsf a_{i,(h,\tau)}=\idc{nd}_{h\tau}$, $\sum_i\mathsf a_{i,\zeta}=1$ and, for every facility $i$, the sum of all variables $\mathsf a_{i,\cdot}$ is at most $1$. The algorithm outputs the least optimal value over all guesses.
+
+For fixed integers $\idc{nd}_{h\tau}$ the constraints on $\mathsf a$ have the incidence matrix of a bipartite graph between facilities and slots, which is totally unimodular, and integral right-hand sides, so a feasible program has an optimal solution in which $\mathsf a$ is a $0/1$ assignment of distinct facilities to the slots \citep{Schrijver1986}. Hence the optimal value of $\mathfrak M(\eta^{\rm sp},X)$, a minimum over integral $\idc{nd}$ and real $\mathsf a$, is the least cost of such an assignment over all integral $\idc{nd}$, whichever optimal solution the cited algorithm returns.
+Soundness then follows as in the proof of Theorem~\ref{thm:uniform}, because client $h$ receives $\sum_\tau b^{(\tau)}\idc{nd}_{h\tau}+\sum_\zeta X_{\zeta h}=\eta_h$.
+For completeness take $(Y^*,x^*)$ and $Y^{\rm sp}$ as there and let $\idc{nd}_{h\tau}$ count the dedicated facilities of class $\tau$ at $h$. Then $\eta^{\rm sp}_h=\eta_h-\sum_\tau b^{(\tau)}\idc{nd}_{h\tau}$ is congruent to $\eta_h$ modulo $b_{\gcd}$, is nonnegative and sums to at most $b_{\rm sp}$, and as in Theorem~\ref{thm:uniform} $X^*$ is the flow of the guess with the classes of $Y^{\rm sp}$, which the assignment of $(Y^*,x^*)$ makes feasible at value $\OPT$.
+
+The vector $\eta^{\rm sp}$ takes at most $(b_{\rm sp}/b_{\gcd}+1)^\delta\le(\delta b_{\max}/b_{\gcd}+1)^\delta$ values, which together with the other choices bounds the number of guesses. Each program has $\idc{iv}=\delta\beta$ integer variables, polynomially many continuous ones and encoding length polynomial in $N$, which gives the running time, and $\beta\le b_{\max}/b_{\gcd}$ because all capacities are multiples of $b_{\gcd}$ in $[b_{\gcd},b_{\max}]$.
+\end{proof}
+
+If all positive capacities lie in a fixed finite set $S$, then $b_{\max}/b_{\gcd}\le\max S$, so \CORE{\delta} restricted to such instances is \FPT{} in $\delta$ under both encodings.
+
+The algorithms of this subsection rest on Lemma~\ref{lem:special} and hence on splittable demand. In the unsplittable version of \CORE{\delta} a solution $(Y,x)$ must also serve every client from a single facility, that is, for every client $h$ at most one facility $i$ has $x_{ih}>0$.
+At most $\delta$ facilities then serve, and a solution is a partition of the clients into groups assigned to distinct facilities.
+
+\begin{proposition}[unsplittable demand]\label{prop:unsplit}
+The unsplittable version of \CORE{\delta}, with numbers written in unary or in binary, is solvable with $O(\delta^\delta(n^3+n\delta))$ arithmetic operations on integers whose bit length is polynomial in $N$. Hence it is \FPT{} parameterized by $\delta$, for a computable function in $\delta^{O(\delta)}$.
+\end{proposition}
+\begin{proof}
+Clients with $\eta_h=0$ receive nothing and are deleted, and if no client remains the empty solution costs $0\le B$. For a set $G$ of clients and a facility $i$ put $w(G,i)=f_i+\sum_{h\in G}c_{ih}\eta_h$ if $c_{ih}<\infty$ for every $h\in G$ and $\sum_{h\in G}\eta_h\le b_i$, and $w(G,i)=\infty$ otherwise.
+For every partition of the remaining clients into at most $n$ groups the algorithm computes a minimum-cost assignment of the groups to distinct facilities with the costs $w$, where an infinite entry is a forbidden pair, and it outputs the least finite value over all partitions, or $+\infty$ if there is none.
+
+For soundness, a finite assignment opens the facilities assigned to the groups of the partition, and the facility of a group $G$ ships $\eta_h$ to every $h\in G$ along finite arcs and within its capacity. Every client then receives its demand from one facility, at total cost the value of the assignment.
+For completeness, take an optimal solution $(Y,x)$ of the unsplittable version. Every remaining client $h$ has $\eta_h>0$ and receives it from exactly one facility $i(h)$ with $c_{i(h)h}<\infty$, so $x_{i(h)h}=\eta_h$.
+The nonempty sets $\{h:i(h)=i\}$ partition the clients, the facility of each such group has capacity at least the demand of the group, and the facilities of $Y$ that serve no client cost $f_i\ge0$, so the cost of $(Y,x)$ is at least the value of this assignment.
+
+A partition is determined by mapping every client to the least client of its group, so there are at most $\delta^\delta$ partitions. Per partition the costs $w$ take $O(n\delta)$ operations. The assignment, padded with dummy groups of cost zero to an $n\times n$ problem in which a forbidden pair costs one plus the sum of all finite values of $w$, takes $O(n^3)$, and an optimum that uses such a pair signals that the partition has no finite assignment. All numbers are sums and products of input numbers.
+\end{proof}
+
+Proposition~\ref{prop:unsplit} and Theorem~\ref{thm:corehard} differ only in whether a client may receive its demand from several facilities, so unless $\FPT=\W{1}$ every proof of \W{1}-hardness in $\delta$ must use split deliveries, which let unboundedly many facilities serve a bounded number of clients.
+
+\subsection{Few cost rows}\label{sec:core-rows}
+
+\begin{figure}[!htb]
+\centering
+\input{figures/fig_forest}
+\caption{A forest certificate with three variable nodes (squares) and four clients (circles), in which each arc carries the absolute subtree sum of its lower endpoint.}\label{fig:forest}
+\end{figure}
+Facilities with the same unit costs, such as the classes $\Omega_1$, $\Omega_2$ and $\Omega_3$ of Figure~\ref{fig:forest}, are interchangeable in the transportation part of \CORE{\delta}, whatever their capacities. The algorithm of this subsection replaces every class of them by one variable node whose cost function says how cheaply the class can open enough capacity for a given load, and it runs a dynamic program over forests on a network with one node per class and one per client.
+That cost function is not concave, so the forest is guessed for fixed loads. A forest certificate is a forest of the network together with the loads of its variable nodes, such as the one of Figure~\ref{fig:forest}, in which the loads $3$, $4$ and $3$ meet the demands $2$, $3$, $4$ and $1$.
+
+\begin{proposition}\label{prop:forestdp}
+For a network as in Subsection~\ref{sec:core-vertex} let $\idf{val}(\Phi)$ denote the minimum, over loads $\vartheta\in\mathbb N^{\mathcal U_{\rm var}}$ and flows $x$ supported on $\Phi$ with $0\le x\le \idc{ub}$, whose net outflow is $\vartheta_v$ at every variable node and $\omega_v$ at every fixed node, of $\sum_v\Psi_v(\vartheta_v)+\sum_{(v,v')}c_{vv'}x_{vv'}+\sum_{(v,v')\in\Phi}\phi_{vv'}$. The minimum of $\idf{val}(\Phi)$ over all forests $\Phi\subseteq\mathcal E$ can be computed in time $O(2^{|\mathcal E|}(|\mathcal U|+|\mathcal E|)\bar\omega^2)$ plus the time to read the arrays $\Psi_v$.
+\end{proposition}
+
+For a fixed forest the dynamic program keeps, for every node $v$ and every total $\chi$ of the loads in its subtree, the least cost of the subtree, and it combines two tables $\Pi$ and $\Pi'$ by their min-plus convolution $(\Pi\oplus\Pi')(\chi)=\min_{\chi'+\chi''=\chi}(\Pi(\chi')+\Pi'(\chi''))$. Writing $\omega(\mathcal V_v)$ for the sum of $\omega_{v'}$ over the fixed nodes of $\mathcal V_v$, the table satisfies the invariant
+\begin{equation}\label{eq:Rinv}
+\Pi_v(\chi)=\min\Big\{\sum_{v'\in\mathcal U_{\rm var}\cap\mathcal V_v}\Psi_{v'}(\vartheta_{v'})+\sum_{v'\in\mathcal V_v\setminus\{v\}}(c_{v'}x_{v'}+\phi_{v'})\Big\},
+\end{equation}
+over the loads inside $\mathcal V_v$ with total $\chi$ for which every arc of the subtree satisfies $0\le x_{v'}\le \idc{ub}_{v'}$, where $x_{v'}=\pm\big(\sum_{v''\in\mathcal V_{v'}}\vartheta_{v''}+\omega(\mathcal V_{v'})\big)$ by Lemma~\ref{lem:flowforest}.
+
+\begin{proof}
+Fix a forest $\Phi$ and root every component at an arbitrary node, which by Lemma~\ref{lem:flowforest} does not change the flow. The flow on the arc above $v'$ depends on the loads only through the total $\chi$ of the subtree of $v'$, so the tables satisfy
+\[
+\Pi_v=\Psi_v\oplus\bigoplus_{v'\text{ child of }v}\widehat\Pi_{v'},\qquad \widehat\Pi_{v'}(\chi)=\Pi_{v'}(\chi)+c_{v'}x_{v'}+\phi_{v'}\ \text{ if }0\le x_{v'}\le \idc{ub}_{v'},\ \text{and }\infty\text{ otherwise},
+\]
+where $x_{v'}=\pm(\chi+\omega(\mathcal V_{v'}))$, $\oplus$ is the min-plus convolution, and $\Psi_v(0)=0$ and $\Psi_v(\chi)=\infty$ for $\chi>0$ at a fixed node. Invariant~\eqref{eq:Rinv} follows by induction on the height, since the children use disjoint sets of variable nodes, and a component with root $o$ is accepted at $\Pi_o(-\omega(\mathcal V_o))$, which is the root condition $\idf{net}(o)=0$.
+Loads are nonnegative, so every subtree total is at most $-\omega(\mathcal V_o)\le\bar\omega$, so the tables are truncated at $\bar\omega$ and a convolution costs $O(\bar\omega^2)$. Summing over the components and the at most $2^{|\mathcal E|}$ forests gives the bound.
+\end{proof}
+
+The next lemma relates the minimum of $\idf{val}$ over forests to the optimum of the flow problem for uncapacitated arcs without charges.
+
+\begin{lemma}\label{lem:valopt}
+If $\idc{ub}\equiv\infty$ and $\phi\equiv0$, then $\min_\Phi\idf{val}(\Phi)$ equals the minimum, over loads $\vartheta\in\mathbb N^{\mathcal U_{\rm var}}$ and all flows $x\ge0$ with the net outflows $\vartheta_v$ and $\omega_v$, of $\sum_v\Psi_v(\vartheta_v)+\sum_{(v,v')}c_{vv'}x_{vv'}$.
+\end{lemma}
+\begin{proof}
+A flow supported on a forest is a flow, which gives one inequality. For the other, fix loads and a flow attaining the minimum. Lemma~\ref{lem:vertex} gives a vertex of no larger cost for the same loads, and with $\idc{ub}\equiv\infty$ its arcs of positive flow are strictly between their bounds, so they form a forest $\Phi$ with $\idf{val}(\Phi)$ no larger.
+\end{proof}
+
+For capacitated arcs with charges an optimal flow may have saturated arcs on cycles, which $\idf{val}$ does not see, so Section~\ref{sec:two} uses bounds and charges only together with a guess of the saturated arcs. The minimum over all forests can also be evaluated without listing them.
+The recursion below splits a node set at a fixed element, as the send-and-split method does \citep[p.~644]{EricksonMonmaVeinott1987}, here over all nodes of the network and with the load index of Proposition~\ref{prop:forestdp}. For $S\subseteq\mathcal U$ and $o\in S$ let $A_{S,o}$ be the pointwise minimum of the tables $\Pi_o$ over the spanning trees of $S$ rooted at $o$ that use arcs of $\mathcal E$ with both ends in $S$, so that $A_{\{o\},o}=\Psi_o$ with the convention above for fixed nodes.
+
+\begin{lemma}\label{lem:subset}
+Fix an order of $\mathcal U$. For $|S|\ge2$ let $\mathsf m_S$ be the least node of $S\setminus\{o\}$. Then $A_{S,o}$ is the pointwise minimum of $A_{S\setminus S',o}\oplus\widehat A$ over the sets $S'\subseteq S\setminus\{o\}$ with $\mathsf m_S\in S'$, the nodes $o'\in S'$ and the arcs $(v,v')\in\mathcal E$ with $\{v,v'\}=\{o,o'\}$, where $\widehat A(\chi)=A_{S',o'}(\chi)+c_{vv'}x_{vv'}+\phi_{vv'}$ if $0\le x_{vv'}\le \idc{ub}_{vv'}$ for $x_{vv'}=\pm(\chi+\omega(S'))$ with the sign of Lemma~\ref{lem:flowforest}, and $\infty$ otherwise. The minimum of $\idf{val}(\Phi)$ over all forests is the minimum, over the partitions of $\mathcal U$ into sets $S$, each with an arbitrary node $o_S\in S$, of $\sum_SA_{S,o_S}(-\omega(S))$, and all these values take $O(3^{|\mathcal U|}|\mathcal U||\mathcal E|\bar\omega^2)$ time.
+\end{lemma}
+\begin{proof}
+In a spanning tree of $S$ rooted at $o$ the node $\mathsf m_S$ lies in the subtree $S'$ of exactly one child $o'$ of $o$, and removing the arc between $o'$ and $o$ leaves trees on $S\setminus S'$ and on $S'$ rooted at $o$ and $o'$, while conversely two such trees joined by that arc form a spanning tree of $S$. By the recursion in the proof of Proposition~\ref{prop:forestdp} the table of the joined tree is the convolution of the two parts, and $\oplus$ distributes over the pointwise minimum, which gives $A_{S,o}$.
+The components of a forest partition $\mathcal U$, and $\idf{val}(\Phi)$ is the sum of their root values, which gives the second formula, in which $A_{S,o}(-\omega(S))$ does not depend on $o$ because the flow on a spanning tree of $S$ is unique by Lemma~\ref{lem:flowforest}.
+The triples $(S,o,S')$ number at most $|\mathcal U|3^{|\mathcal U|}$, each with at most $|\mathcal E|$ convolutions of cost $O(\bar\omega^2)$, and the partition is found by the subset recursion $\Upsilon(\emptyset)=0$ and $\Upsilon(\hat S)=\min\{A_{S,o_S}(-\omega(S))+\Upsilon(\hat S\setminus S):\mathsf m_{\hat S}\in S\subseteq\hat S\}$ for the least node $\mathsf m_{\hat S}$ of $\hat S$, over $3^{|\mathcal U|}$ pairs.
+\end{proof}
+
+Let $\Omega_1,\dots,\Omega_r$ be the classes of facilities with identical cost rows $(c_{ih})_h$. For a class $\Omega$ and a load $\chi$ let $\covcost_\Omega(\chi)=\min\{\sum_{i\in Y'}f_i:Y'\subseteq\Omega,\ \sum_{i\in Y'}b_i\ge \chi\}$ be the cost of opening a cheapest subset able to carry $\chi$ units, which one knapsack-type table with capacities capped at $\bar\eta$ computes for all $\chi\le\bar\eta$ in time $O(|\Omega|\bar\eta)$.
+
+\begin{theorem}\label{thm:corerows}
+\CORE{\delta} with unary data is solvable in time $O\big(\min\{2^{r\delta}(r+\delta+r\delta),\,3^{r+\delta}(r+\delta)r\delta\}\,\bar\eta^{2}+n(\delta+\bar\eta)\big)$, where $r$ is the number of distinct rows $(c_{ih})_h$ among the facilities. Since $r\le(\sigma+1)^\delta$ for $\sigma$ distinct finite unit-cost values, the problem is \FPT{} parameterized by $\delta+r$, for a computable function in $2^{O(\delta+r)}$, and by $\delta+\sigma$, for one in $2^{O(\delta+(\sigma+1)^\delta)}$.
+\end{theorem}
+\begin{proof}
+The first step aggregates the facilities of each class, and we claim that $\OPT=\min_\vartheta\big[\sum_\Omega\covcost_\Omega(\vartheta_\Omega)+\idf{tp}(\vartheta)\big]$ over integral loads $\vartheta\in\mathbb N^r$ with $\sum_\Omega\vartheta_\Omega=\bar\eta$, where $\idf{tp}(\vartheta)$ is the cost of the cheapest transportation of the supplies $\vartheta_\Omega$ to the demands $\eta_h$ with the common row of $\Omega$ as unit costs and $\infty$ if none exists.
+An optimal $(Y,x)$ may be taken with an integral flow, whose loads satisfy $\covcost_\Omega(\vartheta_\Omega)\le\sum_{i\in Y\cap\Omega}f_i$, and the aggregated flow costs the same because the facilities of a class share their row. Conversely, for loads $\vartheta$ and a transportation flow, open a set $Y'_\Omega$ attaining $\covcost_\Omega(\vartheta_\Omega)$ and split $\vartheta_\Omega$ over it by filling the facilities in turn.
+
+The second step builds the network of Proposition~\ref{prop:forestdp} with $\mathcal U_{\rm var}=\{\Omega_1,\dots,\Omega_r\}$ and $\Psi_\Omega=\covcost_\Omega$, with $\mathcal U_{\rm fix}=[\delta]$ and $\omega_h=-\eta_h$, and with the arcs $(\Omega,h)$ for $c_{\Omega h}<\infty$ with unit cost $c_{\Omega h}$, $\idc{ub}=\infty$ and $\phi=0$, so that Lemma~\ref{lem:valopt} makes the aggregated optimum equal to the minimum of $\idf{val}(\Phi)$ over forests.
+Here $|\mathcal U|=r+\delta$, $|\mathcal E|\le r\delta$ and $\bar\omega=\bar\eta$, so Proposition~\ref{prop:forestdp} and Lemma~\ref{lem:subset} give the two terms of the minimum, while grouping the facilities by rows costs $O(n\delta)$ and the tables $\covcost_\Omega$ cost $O(n\bar\eta)$ in total.
+\end{proof}
+
+The theorem improves on Corollary~\ref{prop:corexp} only when the rows number $O(\delta\log N)$, because $3^{r+\delta}>N^{\delta}$ once $r>\delta\log_3N$, and through $r\le(\sigma+1)^\delta$ its dependence on $\delta$ is doubly exponential. Costs in $\{0,\infty\}$ allow the exact-sum constraints of reductions from subset-sum problems, and the theorem handles them because such a row is determined by its access set.
+
+\begin{corollary}\label{cor:ehs}
+\CORE{\delta} with unary data, unit costs in $\{0,\infty\}$ and arbitrary opening costs and capacities can be solved in time $2^{O(2^\delta)}\mathrm{poly}(\bar\eta,n)$ and is \FPT{} parameterized by $\delta$, for a computable function in $2^{O(2^\delta)}$.
+\end{corollary}
+\begin{proof}
+A row over $\{0,\infty\}$ is determined by its access set, so $r\le2^\delta$ and the second term of Theorem~\ref{thm:corerows} is at most $3^{2^\delta+\delta}(2^\delta+\delta)2^\delta\delta\,\bar\eta^2$.
+\end{proof}

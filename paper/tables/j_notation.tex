@@ -1,0 +1,21 @@
+\begin{table}[pos=!htb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+Symbol & Meaning (first definition) & Symbol & Meaning (first definition)\\
+\midrule
+$I,J,K,L$ & factories, depots, customers, products (Subsec.~\ref{sec:model-routing}) & $f_i,g_j$ & opening costs (Subsec.~\ref{sec:model-routing})\\
+$c_{ijl},d_{jkl}$ & unit costs of the two stages (Subsec.~\ref{sec:model-routing}) & $b_{il},p_{jl},q_{kl}$ & capacities and demands (Subsec.~\ref{sec:model-routing})\\
+$D_l$, $D$ & total demand of product $l$, of one product (Subsec.~\ref{sec:model-routing}) & $B$, $N$ & budget (Def.~\ref{def:inst}), input length (Subsec.~\ref{sec:model-param})\\
+$\sigma,\sigma_1,\sigma_2$ & distinct finite unit costs (Def.~\ref{def:counts}) & $r_I,r_K$ & factory and customer profiles (Def.~\ref{def:counts})\\
+$\parset$, $\preceq$ & parameter set, dominance (Subsec.~\ref{sec:model-param}, Def.~\ref{def:dominance}) & $\access_i$ & clients reachable from facility $i$ (Def.~\ref{def:core})\\
+$\delta,\eta_h,\bar\eta$ & clients, demands, total demand (Def.~\ref{def:core}) & $i_{h,u}$, $I_0$ & suppliers, facilities without charge (Subsec.~\ref{sec:core-hinge})\\
+$\mathbf u$, $\idf{hv}$ & price vector, hinge value (Subsec.~\ref{sec:core-hinge}) & $n_2$, $\idc{cd}$ & number of prices (Subsec.~\ref{sec:core-hinge}), capacity (Cor.~\ref{cor:twocap})\\
+$\Psi_v$, $\idf{val}(\Phi)$ & node cost array, forest value (Subsec.~\ref{sec:core-vertex}, Prop.~\ref{prop:forestdp}) & $\Omega$, $\covcost_\Omega$ & class of equal rows, covering cost (Subsec.~\ref{sec:core-rows})\\
+\bottomrule
+\end{tabular}
+\caption{Symbols that recur across sections or statements.}
+\label{tab:notation}
+\end{table}
